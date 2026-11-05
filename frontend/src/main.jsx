@@ -2,10 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import { SettingsProvider } from "./context/settingsContext.jsx";
-import "./styles/pages/theme-styles.css";
+import "./styles/theme.css";
+import "./styles/mobile.css";
 import "./index.css";
-import "./styles/pages/home.css";
-import "./styles/pages/mobile-redesign.css";
 
 // ✅ Register Service Worker
 if ('serviceWorker' in navigator) {

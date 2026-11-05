@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
-import Intro from './pages/Intro';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import ProtectedRoute from './components/ProtectedRoute';
-import MobileLayout from './components/mobile/MobileLayout';
-import MobileWeatherHome from './components/mobile/MobileWeatherHome';
-import MobileSettings from './components/mobile/MobileSettings';
-import MobileFavorites from './components/mobile/MobileFavorites';
-import MobileHistory from './components/mobile/MobileHistory';
-import MobileRadar from './components/mobile/MobileRadar';
+import { Intro } from './features/intro/index.js';
+import { Login, Register } from './features/auth/index.js';
+import { WeatherHome as Home } from './features/weather/index.js';
+import { Dashboard } from './features/dashboard/index.js';
+import { ProtectedRoute } from './components/common/ProtectedRoute/index.js';
+import { MobileLayout } from './components/layout/MobileLayout/index.js';
+import { 
+  MobileWeatherHome, 
+  MobileSettings, 
+  MobileFavorites, 
+  MobileHistory, 
+  MobileRadar 
+} from './features/mobile/index.js';
 
 // Mobile Dashboard Router
 const MobileDashboard = () => {
@@ -29,7 +30,7 @@ const MobileDashboard = () => {
   );
 };
 
-function App() {
+function AppRouter() {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -83,4 +84,4 @@ function App() {
   );
 }
 
-export default App;
+export default AppRouter;
