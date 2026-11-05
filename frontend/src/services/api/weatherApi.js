@@ -480,3 +480,4 @@ export const weatherAPI = {
 };
 
 export { validateInput, sanitizeError };
+export default weatherAPI;
