@@ -21,15 +21,17 @@ import {
   WiNightClear,
   WiWindy
 } from 'react-icons/wi';
+import { useWeather } from '../../context/weatherContext.jsx';
 
 const MobileWeatherHome = () => {
+  const { updateWeather, activeCity } = useWeather();
   const [weatherData, setWeatherData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    fetchWeather('Nairobi'); // Default city
+    fetchWeather(activeCity || 'Nairobi');
   }, []);
 
   const fetchWeather = async (city) => {
@@ -38,6 +40,7 @@ const MobileWeatherHome = () => {
       setError(null);
       const data = await weatherAPI.getCurrentWeather(city);
       setWeatherData(data);
+      updateWeather(data);
     } catch (err) {
       setError('Unable to fetch weather data');
       console.error(err);

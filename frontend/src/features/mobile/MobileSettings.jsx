@@ -128,10 +128,10 @@ const MobileSettings = () => {
   const applyTheme = (isDark) => {
     if (isDark) {
       document.documentElement.setAttribute('data-theme', 'dark');
-      document.body.style.background = '#0f0f1a';
+      document.body.style.background = 'transparent';
     } else {
       document.documentElement.setAttribute('data-theme', 'light');
-      document.body.style.background = 'linear-gradient(180deg, #667eea 0%, #764ba2 100%)';
+      document.body.style.background = 'transparent';
     }
   };
 
@@ -518,10 +518,10 @@ const MobileSettings = () => {
           {/* Permission status banner */}
           <div className="mobile-setting-item" style={{ 
             padding: '0.75rem 1rem', 
-            background: permissionStatus === 'granted' ? '#e6ffed' : '#fff3e6',
-            borderRadius: '8px',
+            background: permissionStatus === 'granted' ? 'rgba(72, 187, 120, 0.15)' : 'rgba(237, 137, 54, 0.15)',
+            borderRadius: '12px',
             marginBottom: '0.5rem',
-            border: `1px solid ${permissionStatus === 'granted' ? '#48bb78' : '#ed8936'}`
+            border: `1px solid ${permissionStatus === 'granted' ? 'rgba(72, 187, 120, 0.4)' : 'rgba(237, 137, 54, 0.4)'}`
           }}>
             <div className="mobile-setting-info">
               <div className="mobile-setting-label" style={{ fontSize: '0.85rem' }}>
@@ -529,7 +529,7 @@ const MobileSettings = () => {
                 <span style={{ 
                   fontWeight: 600, 
                   marginLeft: '0.5rem',
-                  color: permissionStatus === 'granted' ? '#38a169' : '#dd6b20',
+                  color: permissionStatus === 'granted' ? '#4ade80' : '#fb923c',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px'
@@ -544,11 +544,11 @@ const MobileSettings = () => {
               <button 
                 onClick={requestNotificationPermission}
                 style={{
-                  background: '#667eea',
+                  background: 'rgba(56, 189, 248, 0.25)',
+                  border: '1px solid rgba(56, 189, 248, 0.5)',
                   color: 'white',
-                  border: 'none',
                   padding: '0.4rem 0.8rem',
-                  borderRadius: '6px',
+                  borderRadius: '8px',
                   fontSize: '0.8rem',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap'
@@ -563,12 +563,13 @@ const MobileSettings = () => {
           {notificationStatus && (
             <div style={{
               padding: '0.5rem 1rem',
-              background: '#667eea20',
-              borderRadius: '6px',
+              background: 'rgba(56, 189, 248, 0.15)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+              borderRadius: '10px',
               marginBottom: '0.5rem',
               fontSize: '0.85rem',
               textAlign: 'center',
-              color: '#667eea',
+              color: '#38bdf8',
               fontWeight: 500
             }}>
               {notificationStatus}

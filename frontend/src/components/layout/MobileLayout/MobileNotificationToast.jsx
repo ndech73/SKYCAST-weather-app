@@ -95,7 +95,7 @@ const getToastColor = (type) => {
     case 'warning': return 'linear-gradient(135deg, #dd6b20, #c05621)';
     case 'error': return 'linear-gradient(135deg, #e53e3e, #c53030)';
     case 'weather-alert': return 'linear-gradient(135deg, #d69e2e, #b7791f)';
-    default: return 'linear-gradient(135deg, #667eea, #764ba2)';
+    default: return 'linear-gradient(135deg, #0284c7, #38bdf8)';
   }
 };
 

@@ -196,7 +196,7 @@ const MobileHistory = () => {
                 className="mobile-chart-bar-fill"
                 style={{ 
                   height: `${(day.temp_high / 40) * 100}%`,
-                  background: 'linear-gradient(135deg, #667eea, #764ba2)'
+                  background: 'linear-gradient(180deg, #38bdf8, #0284c7)'
                 }}
               ></div>
               <div className="mobile-chart-label">{day.date.split(' ')[1]}</div>
@@ -205,7 +205,7 @@ const MobileHistory = () => {
         </div>
         <div className="mobile-chart-legend">
           <div className="mobile-chart-legend-item">
-            <div className="mobile-chart-legend-color" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}></div>
+            <div className="mobile-chart-legend-color" style={{ background: 'linear-gradient(180deg, #38bdf8, #0284c7)' }}></div>
             <span>High Temperature</span>
           </div>
         </div>

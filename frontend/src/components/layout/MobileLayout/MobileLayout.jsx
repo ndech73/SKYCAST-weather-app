@@ -18,6 +18,8 @@ import { WiDaySunny } from 'react-icons/wi';
 import MobileNotificationToast from './MobileNotificationToast.jsx';
 import { notify } from '../../../services/notifications/notificationEvents.js';
 import { weatherAPI } from '../../../services/api/weatherApi.js';
+import { useWeather } from '../../../context/weatherContext.jsx';
+import { WeatherVideoBackground } from '../../../features/weather/background/index.js';
 import '../../../styles/mobile.css';
 
 const MobileLayout = ({ children }) => {
@@ -25,6 +27,7 @@ const MobileLayout = ({ children }) => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [currentPage, setCurrentPage] = useState('home');
+  const { weatherCondition, isNight } = useWeather();
 
   useEffect(() => {
     const path = location.pathname;
@@ -67,6 +70,9 @@ const MobileLayout = ({ children }) => {
 
   return (
     <div className="mobile-app-container">
+      {/* Full-Screen Dynamic Atmospheric Weather Video Background */}
+      <WeatherVideoBackground condition={weatherCondition} isNight={isNight} />
+
       {/* In-App Notification Toasts */}
       <MobileNotificationToast />
 
