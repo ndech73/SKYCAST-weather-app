@@ -11,8 +11,7 @@ import {
   IoMap,
   IoSettingsOutline,
   IoSettings,
-  IoNotificationsOutline,
-  IoSearchOutline
+  IoNotificationsOutline
 } from 'react-icons/io5';
 import { WiDaySunny } from 'react-icons/wi';
 import MobileNotificationToast from './MobileNotificationToast.jsx';
@@ -21,6 +20,14 @@ import { weatherAPI } from '../../../services/api/weatherApi.js';
 import { useWeather } from '../../../context/weatherContext.jsx';
 import { WeatherVideoBackground } from '../../../features/weather/background/index.js';
 import '../../../styles/mobile.css';
+
+const NAV_TABS = [
+  { id: 'home', label: 'Home', icon: IoHomeOutline, activeIcon: IoHome },
+  { id: 'favorites', label: 'Favorites', icon: IoStarOutline, activeIcon: IoStar },
+  { id: 'history', label: 'History', icon: IoStatsChartOutline, activeIcon: IoStatsChart },
+  { id: 'radar', label: 'Radar', icon: IoMapOutline, activeIcon: IoMap },
+  { id: 'settings', label: 'Settings', icon: IoSettingsOutline, activeIcon: IoSettings },
+];
 
 const MobileLayout = ({ children }) => {
   const navigate = useNavigate();
@@ -53,7 +60,6 @@ const MobileLayout = ({ children }) => {
   // 🔔 Notification bell — fetch weather and show in-app toast
   const handleNotificationClick = async () => {
     try {
-      // Use user location later; for now a quick sample
       const weatherData = await weatherAPI.getCurrentWeather('Nairobi');
       const city = weatherData.city || weatherData.name || 'Your location';
       const temp = Math.round(weatherData.temperature);
@@ -67,6 +73,8 @@ const MobileLayout = ({ children }) => {
       notify.warning('Unable to fetch latest weather. Check your connection.', 'Weather Update');
     }
   };
+
+  const activeIndex = Math.max(0, NAV_TABS.findIndex((t) => t.id === currentPage));
 
   return (
     <div className="mobile-app-container">
@@ -103,62 +111,36 @@ const MobileLayout = ({ children }) => {
         {children}
       </main>
 
-      {/* Bottom Navigation */}
+      {/* Bottom Floating Glass Navigation */}
       <nav className="mobile-bottom-nav">
-        <button
-          className={`mobile-nav-item ${currentPage === 'home' ? 'active' : ''}`}
-          onClick={() => handleNavigation('home')}
-          aria-label="Home"
-        >
-          <span className="mobile-nav-icon">
-            {currentPage === 'home' ? <IoHome /> : <IoHomeOutline />}
-          </span>
-          <span className="mobile-nav-label">Home</span>
-        </button>
+        {/* Animated Sliding Cyan Selection Indicator */}
+        <div 
+          className="mobile-nav-indicator"
+          style={{
+            width: `${100 / NAV_TABS.length}%`,
+            transform: `translate3d(${activeIndex * 100}%, 0, 0)`
+          }}
+          aria-hidden="true"
+        />
 
-        <button
-          className={`mobile-nav-item ${currentPage === 'favorites' ? 'active' : ''}`}
-          onClick={() => handleNavigation('favorites')}
-          aria-label="Favorites"
-        >
-          <span className="mobile-nav-icon">
-            {currentPage === 'favorites' ? <IoStar /> : <IoStarOutline />}
-          </span>
-          <span className="mobile-nav-label">Favorites</span>
-        </button>
+        {NAV_TABS.map((tab) => {
+          const isActive = currentPage === tab.id;
+          const Icon = isActive ? tab.activeIcon : tab.icon;
 
-        <button
-          className={`mobile-nav-item ${currentPage === 'history' ? 'active' : ''}`}
-          onClick={() => handleNavigation('history')}
-          aria-label="History"
-        >
-          <span className="mobile-nav-icon">
-            {currentPage === 'history' ? <IoStatsChart /> : <IoStatsChartOutline />}
-          </span>
-          <span className="mobile-nav-label">History</span>
-        </button>
-
-        <button
-          className={`mobile-nav-item ${currentPage === 'radar' ? 'active' : ''}`}
-          onClick={() => handleNavigation('radar')}
-          aria-label="Radar"
-        >
-          <span className="mobile-nav-icon">
-            {currentPage === 'radar' ? <IoMap /> : <IoMapOutline />}
-          </span>
-          <span className="mobile-nav-label">Radar</span>
-        </button>
-
-        <button
-          className={`mobile-nav-item ${currentPage === 'settings' ? 'active' : ''}`}
-          onClick={() => handleNavigation('settings')}
-          aria-label="Settings"
-        >
-          <span className="mobile-nav-icon">
-            {currentPage === 'settings' ? <IoSettings /> : <IoSettingsOutline />}
-          </span>
-          <span className="mobile-nav-label">Settings</span>
-        </button>
+          return (
+            <button
+              key={tab.id}
+              className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => handleNavigation(tab.id)}
+              aria-label={tab.label}
+            >
+              <span className="mobile-nav-icon">
+                <Icon />
+              </span>
+              <span className="mobile-nav-label">{tab.label}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { getVideoConfig } from './weatherVideoMap.js';
+import { getVideoConfig, WEATHER_CATEGORIES } from './weatherVideoMap.js';
 import './WeatherVideoBackground.css';
 
 /**
  * WeatherVideoBackground
  * Full-screen, continuously looping, weather-responsive video background with
- * a dual-layer crossfade engine for seamless, zero-blackout weather transitions.
+ * a dual-layer crossfade engine, cinematic Ken Burns breathing motion, atmospheric
+ * dynamic lighting overlays, day/night transitions, and scroll parallax depth.
  *
  * @param {string|object} condition - Current weather condition, code, or weatherData object
  * @param {boolean} [isNight] - Optional explicit day/night override
@@ -19,10 +20,27 @@ const WeatherVideoBackground = ({ condition = 'Sunny', isNight }) => {
   const [layerBSrc, setLayerBSrc] = useState('');
   const [activeConfig, setActiveConfig] = useState(config);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
 
   const videoRefA = useRef(null);
   const videoRefB = useRef(null);
   const transitionTimerRef = useRef(null);
+
+  // Passive parallax scroll listener with RAF throttling
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setScrollY(window.scrollY || 0);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Play video safely handling browser autoplay policies
   const safePlay = useCallback(async (videoEl) => {
@@ -35,7 +53,6 @@ const WeatherVideoBackground = ({ condition = 'Sunny', isNight }) => {
         await playPromise;
       }
     } catch (err) {
-      // Autoplay blocked or interrupted; fallback gradient remains visible
       console.warn('Weather video autoplay deferred by browser policy:', err.message);
     }
   }, []);
@@ -125,47 +142,76 @@ const WeatherVideoBackground = ({ condition = 'Sunny', isNight }) => {
     };
   }, [activeLayer, safePlay]);
 
+  // Calculate clamped subtle parallax offset (moves at ~12% speed of foreground)
+  const parallaxOffsetY = Math.min(Math.max(scrollY * 0.12, 0), 45);
+
   return (
     <div 
       className="weather-video-container"
       style={{
-        background: activeConfig.fallbackGradient
+        background: activeConfig.fallbackGradient,
+        filter: isNight ? 'brightness(0.85) contrast(1.06)' : 'brightness(1.0) contrast(1.0)'
       }}
       aria-hidden="true"
     >
-      {/* Layer A Video */}
-      <video
-        ref={videoRefA}
-        className={`weather-video-layer ${activeLayer === 'A' ? 'active' : 'inactive'}`}
-        src={layerASrc || undefined}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        onCanPlay={() => {
-          if (activeLayer === 'A' || isTransitioning) {
-            safePlay(videoRefA.current);
-          }
+      {/* Video Viewport Wrapper with Parallax & Ken Burns motion */}
+      <div 
+        className="weather-video-viewport"
+        style={{
+          transform: `translate3d(0, -${parallaxOffsetY}px, 0)`
         }}
-      />
+      >
+        {/* Layer A Video */}
+        <video
+          ref={videoRefA}
+          className={`weather-video-layer ${activeLayer === 'A' ? 'active' : 'inactive'}`}
+          src={layerASrc || undefined}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          onCanPlay={() => {
+            if (activeLayer === 'A' || isTransitioning) {
+              safePlay(videoRefA.current);
+            }
+          }}
+        />
 
-      {/* Layer B Video */}
-      <video
-        ref={videoRefB}
-        className={`weather-video-layer ${activeLayer === 'B' ? 'active' : 'inactive'}`}
-        src={layerBSrc || undefined}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        onCanPlay={() => {
-          if (activeLayer === 'B' || isTransitioning) {
-            safePlay(videoRefB.current);
-          }
-        }}
-      />
+        {/* Layer B Video */}
+        <video
+          ref={videoRefB}
+          className={`weather-video-layer ${activeLayer === 'B' ? 'active' : 'inactive'}`}
+          src={layerBSrc || undefined}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          onCanPlay={() => {
+            if (activeLayer === 'B' || isTransitioning) {
+              safePlay(videoRefB.current);
+            }
+          }}
+        />
+      </div>
+
+      {/* Atmospheric Dynamic Lighting: Condition-specific Overlays */}
+      {activeConfig.category === WEATHER_CATEGORIES.SUNNY && (
+        <div className="weather-sunlight-beam" />
+      )}
+      {activeConfig.category === WEATHER_CATEGORIES.THUNDERSTORM && (
+        <div className="weather-lightning-overlay" />
+      )}
+      {activeConfig.category === WEATHER_CATEGORIES.RAIN && (
+        <div className="weather-rain-mist" />
+      )}
+      {activeConfig.category === WEATHER_CATEGORIES.CLEAR_NIGHT && (
+        <div className="weather-moonlight-shimmer" />
+      )}
+      {(activeConfig.category === WEATHER_CATEGORIES.CLOUDY || activeConfig.category === WEATHER_CATEGORIES.FOGGY) && (
+        <div className="weather-mist-drift" />
+      )}
 
       {/* Layer 2: Subtle Ambient Lighting Glow matching condition */}
       <div 
