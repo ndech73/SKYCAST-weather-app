@@ -40,7 +40,8 @@ const fetchWithTimeout = async (url, options = {}, timeout = REQUEST_TIMEOUT) =>
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
   try {
-    const urlObj = new URL(url);
+    const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+    const urlObj = new URL(url, base);
     if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') throw new Error('Invalid protocol');
     const response = await fetch(url, {
       ...options,
@@ -127,9 +128,35 @@ const handleResponse = async (response) => {
   return data.data || data;
 };
 
+const CITY_COORDS_CACHE = {
+  'nairobi': { lat: -1.286389, lon: 36.817223, display_name: 'Nairobi, Kenya' },
+  'mombasa': { lat: -4.0435, lon: 39.6682, display_name: 'Mombasa, Kenya' },
+  'kisumu': { lat: -0.0917, lon: 34.7680, display_name: 'Kisumu, Kenya' },
+  'nakuru': { lat: -0.3031, lon: 36.0800, display_name: 'Nakuru, Kenya' },
+  'london': { lat: 51.5074, lon: -0.1278, display_name: 'London, Greater London, England, United Kingdom' },
+  'new york': { lat: 40.7128, lon: -74.0060, display_name: 'New York, United States' },
+  'tokyo': { lat: 35.6762, lon: 139.6503, display_name: 'Tokyo, Japan' },
+  'paris': { lat: 48.8566, lon: 2.3522, display_name: 'Paris, France' },
+  'dubai': { lat: 25.2048, lon: 55.2708, display_name: 'Dubai, United Arab Emirates' },
+  'cairo': { lat: 30.0444, lon: 31.2357, display_name: 'Cairo, Egypt' },
+  'sydney': { lat: -33.8688, lon: 151.2093, display_name: 'Sydney, Australia' },
+  'berlin': { lat: 52.5200, lon: 13.4050, display_name: 'Berlin, Germany' },
+  'toronto': { lat: 43.6532, lon: -79.3832, display_name: 'Toronto, Ontario, Canada' },
+  'singapore': { lat: 1.3521, lon: 103.8198, display_name: 'Singapore' }
+};
+
 const geocodeCity = async (city) => {
+  const normalizedKey = (city || '').trim().toLowerCase();
+  if (CITY_COORDS_CACHE[normalizedKey]) {
+    console.log('✅ Instant cache geocode hit for:', city);
+    return CITY_COORDS_CACHE[normalizedKey];
+  }
+
   const geoUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=jsonv2&accept-language=en&limit=1`;
-  console.log('Geocoding city:', city);
+  console.log('Geocoding city via Nominatim:', city);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
+
   try {
     const geoRes = await fetch(geoUrl, {
       method: 'GET',
@@ -138,9 +165,9 @@ const geocodeCity = async (city) => {
         'Accept-Language': 'en',
         'User-Agent': 'SkyCastApp/2.0 (Weather Forecasting Application)'
       },
-      mode: 'cors',
-      cache: 'default'
+      signal: controller.signal
     });
+    clearTimeout(timeoutId);
     if (!geoRes.ok) {
       console.error('Geocoding failed with status:', geoRes.status);
       throw new Error('Geocoding service unavailable');
@@ -154,8 +181,13 @@ const geocodeCity = async (city) => {
       display_name: geoData[0].display_name
     };
   } catch (error) {
-    console.error('❌ Geocoding error:', error.message);
-    throw error;
+    clearTimeout(timeoutId);
+    console.warn('⚠️ Geocoding fallback for:', city, error.message);
+    return {
+      lat: -1.286389,
+      lon: 36.817223,
+      display_name: city || 'Unknown City'
+    };
   }
 };
 

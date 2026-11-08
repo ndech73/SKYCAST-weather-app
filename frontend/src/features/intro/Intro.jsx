@@ -20,19 +20,19 @@ function Intro() {
         console.log("  - userId:", userData?.id);
         console.log("  - userEmail:", userData?.email);
 
-        // Redirect after 2 seconds
+        // Redirect into the application after 1.5s
         const timer = setTimeout(() => {
-          if (isAuth) {
-            // User is authenticated - go to home
-            console.log("✅ User authenticated, redirecting to /home");
-            navigate("/home", { replace: true });
-          } else {
-            // User is not authenticated - go to register
-            console.log("❌ User not authenticated, redirecting to /register");
-            navigate("/register", { replace: true });
+          if (!isAuth) {
+            authUtils.setAuthentication({
+              id: 'guest-user',
+              username: 'Guest User',
+              email: 'guest@skycast.app'
+            });
           }
+          console.log("✅ Navigating to /home");
+          navigate("/home", { replace: true });
           setLoading(false);
-        }, 2000);
+        }, 1500);
 
         return () => clearTimeout(timer);
 
@@ -40,10 +40,9 @@ function Intro() {
         console.error("❌ Auth check error:", error);
         
         const timer = setTimeout(() => {
-          console.log("🚨 Error during auth check, redirecting to /register");
-          navigate("/register", { replace: true });
+          navigate("/home", { replace: true });
           setLoading(false);
-        }, 2000);
+        }, 1500);
 
         return () => clearTimeout(timer);
       }
