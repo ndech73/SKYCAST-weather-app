@@ -1,0 +1,106 @@
+/* =====================================================
+   HOURLY SPLINE CARD STYLING
+   ===================================================== */
+
+.hourly-spline-card {
+  width: 360px;
+  min-width: 360px;
+  flex: 0 0 360px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.hourly-spline-scroll-container {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 0.25rem;
+}
+
+.hourly-spline-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.hourly-spline-svg {
+  width: 560px;
+  height: 110px;
+  display: block;
+}
+
+/* SVG Nodes & Typography */
+.spline-dot {
+  fill: #ffffff;
+  stroke: #0284c7;
+  stroke-width: 2.5;
+  transition: r 0.2s ease;
+}
+
+.spline-dot-halo {
+  fill: rgba(56, 189, 248, 0.25);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.spline-node-group:hover .spline-dot-halo {
+  opacity: 1;
+}
+
+.spline-temp-text {
+  fill: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Hourly Columns Under Spline */
+.hourly-columns-row {
+  position: relative;
+  height: 64px;
+}
+
+.hourly-col {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  width: 44px;
+}
+
+.hourly-icon-wrap {
+  font-size: 1.55rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hourly-weather-icon.sunny { color: #f59e0b; }
+.hourly-weather-icon.cloudy { color: #94a3b8; }
+.hourly-weather-icon.overcast { color: #cbd5e1; }
+.hourly-weather-icon.rainy { color: #38bdf8; }
+.hourly-weather-icon.storm { color: #c084fc; }
+.hourly-weather-icon.night { color: #93c5fd; }
+
+.hourly-time-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+.hourly-pop-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}

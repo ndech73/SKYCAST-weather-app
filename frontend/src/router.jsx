@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { Intro } from './features/intro/index.js';
 import { Login, Register } from './features/auth/index.js';
-import { WeatherHome as Home } from './features/weather/index.js';
+import { WeatherHome as Home, WeatherSpa } from './features/weather/index.js';
 import { Dashboard } from './features/dashboard/index.js';
 import { ProtectedRoute } from './components/common/ProtectedRoute/index.js';
 import { MobileLayout } from './components/layout/MobileLayout/index.js';
@@ -57,13 +57,7 @@ function AppRouter() {
           path="/home" 
           element={
             <ProtectedRoute>
-              {isMobile ? (
-                <MobileLayout>
-                  <MobileWeatherHome />
-                </MobileLayout>
-              ) : (
-                <Home />
-              )}
+              <WeatherSpa />
             </ProtectedRoute>
           } 
         />

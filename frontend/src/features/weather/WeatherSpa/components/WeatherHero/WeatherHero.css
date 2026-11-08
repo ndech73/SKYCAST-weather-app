@@ -1,0 +1,314 @@
+/* =====================================================
+   SPA HERO COMPONENT STYLING
+   Compact viewport-fitted header with refined glassmorphism
+   ===================================================== */
+
+.spa-hero-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  position: relative;
+  z-index: 10;
+}
+
+/* Top Navigation Bar & Preset Switcher */
+.hero-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.hero-location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.location-pin-icon {
+  font-size: 1.1rem;
+  color: #38bdf8;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+}
+
+.location-city {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.2px;
+}
+
+.location-country {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+/* Controls: Preset Switcher, Search & Unit */
+.hero-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.preset-toggle-pill {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  gap: 0.15rem;
+}
+
+.preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  line-height: 1;
+}
+
+.preset-btn svg {
+  font-size: 0.95rem;
+}
+
+.preset-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.preset-btn.active {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+}
+
+.hero-action-btn,
+.hero-unit-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-action-btn:hover,
+.hero-unit-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.04);
+}
+
+.hero-action-btn:active,
+.hero-unit-btn:active {
+  transform: scale(0.95);
+}
+
+/* Expandable Search Drawer */
+.hero-search-drawer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  animation: search-slide 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes search-slide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.drawer-search-icon {
+  color: #38bdf8;
+  font-size: 1.1rem;
+}
+
+.drawer-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.drawer-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.drawer-search-submit {
+  padding: 0.35rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.25);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.drawer-search-submit:hover {
+  background: rgba(56, 189, 248, 0.4);
+}
+
+/* Main Hero Weather Display */
+.hero-weather-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-top: 0.15rem;
+}
+
+.hero-datetime-row {
+  margin-bottom: 0.15rem;
+}
+
+.hero-time-badge {
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Big Bold Hero Temperature */
+.hero-temp-wrapper {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 0.9;
+  user-select: none;
+}
+
+.hero-temp-number {
+  font-size: 5.5rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -3.5px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-temp-degree {
+  font-size: 3.2rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 0.2rem;
+}
+
+/* Condition & High/Low Badge */
+.hero-condition-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.hero-condition-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  letter-spacing: -0.2px;
+}
+
+.hero-high-low-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.hl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.hl-item.high .hl-arrow {
+  color: #fb7185;
+}
+
+.hl-item.low .hl-arrow {
+  color: #38bdf8;
+}
+
+.hl-label {
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.hl-divider {
+  opacity: 0.4;
+}
+
+/* Desktop Responsiveness */
+@media (min-width: 768px) {
+  .hero-temp-number {
+    font-size: 6.8rem;
+    letter-spacing: -4px;
+  }
+
+  .hero-temp-degree {
+    font-size: 3.8rem;
+  }
+
+  .hero-condition-text {
+    font-size: 1.4rem;
+  }
+}

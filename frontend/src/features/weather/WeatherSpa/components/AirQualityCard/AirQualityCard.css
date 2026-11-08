@@ -1,0 +1,160 @@
+/* =====================================================
+   AIR QUALITY CARD STYLING
+   ===================================================== */
+
+.air-quality-card {
+  width: 290px;
+  min-width: 290px;
+  flex: 0 0 290px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Category Badges */
+.aqi-badge-good {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.aqi-badge-moderate {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.aqi-badge-unhealthy-sensitive {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fb923c;
+  border-color: rgba(249, 115, 22, 0.4);
+}
+
+.aqi-badge-unhealthy {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.aqi-badge-very-unhealthy {
+  background: rgba(168, 85, 247, 0.2);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+/* Main Score & Gradient Bar */
+.aqi-main-score-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.35rem 0 0.75rem 0;
+}
+
+.aqi-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.aqi-number {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.aqi-scale-caption {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Multi-colored AQI Track */
+.aqi-track-bar {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  background: linear-gradient(
+    to right,
+    #10b981 0%,
+    #84cc16 20%,
+    #eab308 40%,
+    #f97316 60%,
+    #ef4444 80%,
+    #a855f7 100%
+  );
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.aqi-thumb-indicator {
+  position: absolute;
+  top: -3.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pollutants Grid */
+.aqi-pollutants-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  padding: 0.5rem 0.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pollutant-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.pollutant-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+}
+
+.pollutant-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pollutant-unit {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Advisory Text */
+.aqi-advisory-text {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.35;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.aqi-info-icon {
+  font-size: 0.95rem;
+  color: #38bdf8;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}

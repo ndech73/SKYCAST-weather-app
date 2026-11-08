@@ -1,0 +1,117 @@
+/* =====================================================
+   WEEKLY FORECAST CARD STYLING
+   ===================================================== */
+
+.weekly-forecast-card {
+  width: 350px;
+  min-width: 350px;
+  flex: 0 0 350px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.weekly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  max-height: 220px;
+  padding-right: 0.2rem;
+  scrollbar-width: none;
+}
+
+.weekly-list::-webkit-scrollbar {
+  display: none;
+}
+
+.weekly-day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+}
+
+.weekly-day-row:last-child {
+  border-bottom: none;
+}
+
+.day-name {
+  font-weight: 700;
+  width: 52px;
+  color: #ffffff;
+  letter-spacing: -0.1px;
+}
+
+.day-icon-condition {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 120px;
+}
+
+.daily-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.daily-icon.sunny { color: #f59e0b; }
+.daily-icon.cloudy { color: #94a3b8; }
+.daily-icon.overcast { color: #cbd5e1; }
+.daily-icon.rainy { color: #38bdf8; }
+.daily-icon.storm { color: #c084fc; }
+.daily-icon.night { color: #93c5fd; }
+
+.day-condition-text {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Temperature Range Bar */
+.day-temp-range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.temp-low-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  width: 26px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.temp-high-val {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  width: 26px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.temp-range-track {
+  width: 60px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.temp-range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 60%, #f43f5e 100%);
+}

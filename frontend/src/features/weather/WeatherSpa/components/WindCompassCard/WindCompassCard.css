@@ -1,0 +1,138 @@
+/* =====================================================
+   WIND COMPASS CARD STYLING
+   ===================================================== */
+
+.wind-compass-card {
+  width: 290px;
+  min-width: 290px;
+  flex: 0 0 290px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.wind-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.wind-speed-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.wind-speed-large {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.speed-number {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.speed-unit {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #38bdf8;
+}
+
+.wind-gust-badge {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.gust-value {
+  color: #ffffff;
+  font-weight: 600;
+  margin-left: 0.2rem;
+}
+
+.wind-bearing-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  width: fit-content;
+}
+
+.direction-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.direction-degree {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* SVG Compass Dial */
+.compass-dial-container {
+  width: 105px;
+  height: 105px;
+  flex: 0 0 105px;
+}
+
+.compass-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.compass-ring-outer {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1.5;
+}
+
+.compass-ring-inner {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.cardinal-text {
+  fill: rgba(255, 255, 255, 0.6);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.cardinal-n {
+  fill: #38bdf8;
+  font-weight: 800;
+}
+
+.compass-tick {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1;
+}
+
+.needle-north {
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.7));
+}
+
+.needle-south {
+  fill: rgba(255, 255, 255, 0.3);
+}
+
+.needle-pivot {
+  fill: #ffffff;
+  stroke: #0284c7;
+  stroke-width: 2;
+}
