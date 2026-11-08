@@ -1,41 +1,35 @@
-import React, { useState, useCallback, useMemo } from 'react';
-import DynamicSolarBackground from './components/DynamicSolarBackground/DynamicSolarBackground.jsx';
-import VerticalHeader from './components/VerticalHeader/VerticalHeader.jsx';
-import VerticalHero from './components/VerticalHero/VerticalHero.jsx';
-import MetricsBentoGrid from './components/MetricsBentoGrid/MetricsBentoGrid.jsx';
-import WhatToWearCard from './components/LifestyleCards/WhatToWearCard.jsx';
-import OutdoorActivitiesCard from './components/LifestyleCards/OutdoorActivitiesCard.jsx';
-import { SOLAR_PRESETS, MOCK_SOLAR_WEATHER } from './weatherDataService.js';
+import React, { useState, useMemo, useCallback } from 'react';
+import DynamicBackground from './components/DynamicBackground/DynamicBackground.jsx';
+import FloatingHeader from './components/FloatingHeader/FloatingHeader.jsx';
+import HourlyTrendChart from './components/HourlyTrendChart/HourlyTrendChart.jsx';
+import TelemetryPanel from './components/TelemetryPanel/TelemetryPanel.jsx';
+import LifestylePanel from './components/LifestylePanel/LifestylePanel.jsx';
+import { WEATHER_MODES, MOCK_WEATHER_DATA } from './weatherMockData.js';
 import { weatherAPI } from '../../../services/api/weatherApi.js';
 import './WeatherSpa.css';
 
 /**
- * WeatherSpa (Vertical Single-Page Application)
- * - Viewport-optimized vertical layout with contextual glassmorphism.
- * - Automatic Day/Night & Weather background engine.
- * - Top-left Time/Date & Top-right Detected Location.
- * - Bold temperature hero with high-end animated weather glyph.
- * - 2x2 Glassmorphism Bento Grid (Moon Phase, Pressure, Visibility, Dew Point).
- * - Lifestyle Insight cards ("What to Wear", "Outdoor Activities").
+ * WeatherSpa (Executive Single-Page Weather Dashboard)
+ * - Distinct Desktop (>=1024px widescreen 100dvh) and Mobile (<768px vertical flow) architectures.
+ * - Selective Glassmorphism (3 unified containers, avoiding box fatigue).
+ * - Floating top-right anchor for massive temperature, location & weekday.
+ * - Interactive 24-hour SVG cubic Bézier spline line graph with rain probability & hover tooltip.
+ * - Atmospheric background handling all day/night context without standalone icons.
  */
 const WeatherSpa = () => {
-  // Active solar preset state (defaulting to Day Clear, preview toggleable)
-  const [activePresetKey, setActivePresetKey] = useState(SOLAR_PRESETS.DAY_CLEAR);
+  // Mode state: Day/Clear vs Night/Storm
+  const [activeMode, setActiveMode] = useState(WEATHER_MODES.DAY_CLEAR);
   const [customWeatherData, setCustomWeatherData] = useState(null);
+
+  // Viewport strategy mode: 'auto' | 'desktop' | 'mobile'
+  const [viewportMode, setViewportMode] = useState('auto');
 
   // Temperature unit (°C / °F)
   const [tempUnit, setTempUnit] = useState('°C');
 
-  // Feedback toast state
+  // Interaction feedback toast
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Active weather data object
-  const weather = useMemo(() => {
-    if (customWeatherData) return customWeatherData;
-    return MOCK_SOLAR_WEATHER[activePresetKey] || MOCK_SOLAR_WEATHER[SOLAR_PRESETS.DAY_CLEAR];
-  }, [activePresetKey, customWeatherData]);
-
-  // Show temporary feedback toast
   const showToast = useCallback((msg, type = 'info') => {
     setToastMessage({ msg, type });
     setTimeout(() => {
@@ -43,15 +37,21 @@ const WeatherSpa = () => {
     }, 3200);
   }, []);
 
-  // Toggle Day / Night preview states
-  const handleToggleDayNight = () => {
+  // Active weather data object
+  const weather = useMemo(() => {
+    if (customWeatherData) return customWeatherData;
+    return MOCK_WEATHER_DATA[activeMode] || MOCK_WEATHER_DATA[WEATHER_MODES.DAY_CLEAR];
+  }, [activeMode, customWeatherData]);
+
+  // Toggle Day/Clear vs Night/Storm
+  const handleToggleMode = () => {
     setCustomWeatherData(null);
-    if (!weather.isNight) {
-      setActivePresetKey(SOLAR_PRESETS.NIGHT_CLEAR);
-      showToast('Switched to Nighttime atmosphere (Tokyo)', 'info');
+    if (activeMode === WEATHER_MODES.DAY_CLEAR) {
+      setActiveMode(WEATHER_MODES.NIGHT_STORM);
+      showToast('Switched to Night / Storm atmosphere (Miami)', 'info');
     } else {
-      setActivePresetKey(SOLAR_PRESETS.DAY_CLEAR);
-      showToast('Switched to Daytime atmosphere (Nairobi)', 'info');
+      setActiveMode(WEATHER_MODES.DAY_CLEAR);
+      showToast('Switched to Day / Clear atmosphere (Nairobi)', 'info');
     }
   };
 
@@ -60,9 +60,9 @@ const WeatherSpa = () => {
     setTempUnit((prev) => (prev === '°C' ? '°F' : '°C'));
   };
 
-  // Handle City Search with live API or fallback
+  // Handle City Search with API or graceful synthesis
   const handleSearchCity = async (cityName) => {
-    showToast(`Searching atmospheric data for "${cityName}"...`, 'info');
+    showToast(`Loading atmospheric data for "${cityName}"...`, 'info');
     try {
       if (weatherAPI && typeof weatherAPI.getCurrentWeather === 'function') {
         const live = await weatherAPI.getCurrentWeather(cityName);
@@ -72,15 +72,16 @@ const WeatherSpa = () => {
           const isNight = Boolean(live.isNight);
 
           let conditionGroup = 'clear';
-          const lowerCond = cond.toLowerCase();
-          if (lowerCond.includes('storm') || lowerCond.includes('thunder')) conditionGroup = 'storm';
-          else if (lowerCond.includes('rain') || lowerCond.includes('drizzle')) conditionGroup = 'rain';
+          const lower = cond.toLowerCase();
+          if (lower.includes('storm') || lower.includes('thunder')) conditionGroup = 'storm';
+          else if (lower.includes('rain') || lower.includes('drizzle')) conditionGroup = 'rain';
 
+          // Adapt into executive SPA structure
+          const baseData = isNight ? MOCK_WEATHER_DATA[WEATHER_MODES.NIGHT_STORM] : MOCK_WEATHER_DATA[WEATHER_MODES.DAY_CLEAR];
           const adapted = {
-            ...weather,
+            ...baseData,
             city: live.city,
             country: live.country || 'Global',
-            region: live.country || 'Global Region',
             localTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             temperature: tempC,
             feelsLike: Math.round(live.feelsLike ?? tempC + 1),
@@ -89,15 +90,10 @@ const WeatherSpa = () => {
             condition: cond,
             conditionGroup,
             isNight,
-            humidity: live.humidity ?? 55,
-            windSpeed: Math.round(live.windSpeed ?? 14),
-            dewPoint: {
-              valueC: Math.round(tempC - (100 - (live.humidity ?? 55)) / 5),
-              valueF: Math.round((tempC - (100 - (live.humidity ?? 55)) / 5) * 9 / 5 + 32),
-              comfortRating: (live.humidity ?? 55) > 75 ? 'Muggy' : 'Comfortable',
-              comfortScalePct: (live.humidity ?? 55),
-              description: `Relative humidity at ${live.humidity ?? 55}%.`
-            }
+            hourly24: baseData.hourly24.map((h, i) => ({
+              ...h,
+              temp: Math.round(tempC + Math.sin(i / 3) * 3)
+            }))
           };
 
           setCustomWeatherData(adapted);
@@ -106,79 +102,82 @@ const WeatherSpa = () => {
         }
       }
     } catch (err) {
-      console.warn('Live API lookup failed, falling back to simulated data:', err.message);
+      console.warn('API error, falling back to simulated data:', err.message);
     }
 
     // Dynamic mock fallback
     const synthesized = {
       ...weather,
       city: cityName.charAt(0).toUpperCase() + cityName.slice(1),
-      region: 'Detected Location',
       localTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
     setCustomWeatherData(synthesized);
     showToast(`Loaded ${cityName} conditions`, 'success');
   };
 
-  // Glassmorphism theme class based on solar status (Day vs Night/Storm)
-  const isDarkOrNight = weather.isNight || weather.conditionGroup === 'storm' || weather.conditionGroup === 'rain';
-  const themeClass = isDarkOrNight ? 'theme-night-mode' : 'theme-day-mode';
+  const isNightOrDark = weather.isNight || weather.conditionGroup === 'storm' || weather.conditionGroup === 'rain';
+  const themeClass = isNightOrDark ? 'theme-night-glass' : 'theme-day-glass';
+  const viewportClass = viewportMode === 'desktop' ? 'force-desktop' : viewportMode === 'mobile' ? 'force-mobile' : 'responsive-mode';
 
   return (
-    <div className={`weather-vertical-spa ${themeClass}`}>
-      {/* 1. Dynamic Day/Night & Weather Background Engine */}
-      <DynamicSolarBackground
+    <div className={`weather-spa-executive ${themeClass} ${viewportClass}`}>
+      {/* 1. Dynamic Background Engine (Day/Night + Condition Overlays) */}
+      <DynamicBackground
         isNight={weather.isNight}
         conditionGroup={weather.conditionGroup}
       />
 
-      {/* 2. Vertically Stacked Glassmorphism Container */}
-      <div className="vertical-scroll-viewport">
-        <main className="vertical-spa-container">
-          {/* 1. Header: Time/Date on top-left, Detected Location on top-right */}
-          <VerticalHeader
+      {/* 2. Executive Viewport Layout Container */}
+      <div className="executive-scroll-shell">
+        <div className="executive-max-bounds">
+          {/* FLOATING HEADER (Floating metrics with NO card background) */}
+          <FloatingHeader
             weather={weather}
             tempUnit={tempUnit}
             onToggleUnit={handleToggleUnit}
-            onSearchCity={handleSearchCity}
-            onToggleDayNight={handleToggleDayNight}
+            onToggleMode={handleToggleMode}
             isNight={weather.isNight}
+            viewportMode={viewportMode}
+            onChangeViewportMode={setViewportMode}
+            onSearchCity={handleSearchCity}
           />
 
-          {/* 2. Hero Section: Bold temperature, condition, high/low, animated glyph */}
-          <VerticalHero
-            weather={weather}
-            tempUnit={tempUnit}
-            onToggleUnit={handleToggleUnit}
-          />
+          {/* MAIN DASHBOARD (Selective Glassmorphism: strictly 3 containers) */}
+          <main className="dashboard-content-split">
+            {/* LEFT / CENTER HERO COLUMN (Wide) */}
+            <section className="dashboard-hero-col" aria-label="Primary Trend & Lifestyle Analysis">
+              {/* Glass Container 1: 24-Hour Temperature & Rain Line Graph */}
+              <HourlyTrendChart
+                hourly={weather.hourly24}
+                tempUnit={tempUnit}
+              />
 
-          {/* 3. Metric Cards (2x2 Frosted Glass Bento Box) */}
-          <MetricsBentoGrid
-            weather={weather}
-            tempUnit={tempUnit}
-          />
+              {/* Glass Container 3: Unified Lifestyle Insights (What to Wear & Activities) */}
+              <LifestylePanel
+                lifestyle={weather.lifestyle}
+              />
+            </section>
 
-          {/* 4. Lifestyle & Contextual Card: What to Wear */}
-          <WhatToWearCard
-            weather={weather}
-            tempUnit={tempUnit}
-          />
+            {/* RIGHT COLUMN */}
+            <aside className="dashboard-telemetry-col" aria-label="Secondary Atmospheric Telemetry">
+              {/* Glass Container 2: Unified Atmospheric Telemetry Panel */}
+              <TelemetryPanel
+                telemetry={weather.telemetry}
+                tempUnit={tempUnit}
+              />
+            </aside>
+          </main>
 
-          {/* 5. Lifestyle & Contextual Card: Outdoor Activities */}
-          <OutdoorActivitiesCard
-            weather={weather}
-          />
-
-          {/* Minimalist Footer Attribution */}
-          <footer className="vertical-spa-footer">
-            <span>SkyCast Atmospheric Intelligence • Real-time Solar Telemetry</span>
+          {/* Minimalist Executive Footer */}
+          <footer className="executive-footer-row">
+            <span>SkyCast Atmospheric Intelligence • Executive Weather Dashboard</span>
           </footer>
-        </main>
+        </div>
       </div>
 
-      {/* Interaction Toast */}
+      {/* Interactive Toast Notification */}
       {toastMessage && (
-        <aside className={`spa-floating-toast toast-${toastMessage.type}`} role="status">
+        <aside className="executive-toast-pill" role="status">
           <span>{toastMessage.msg}</span>
         </aside>
       )}
