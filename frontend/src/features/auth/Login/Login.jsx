@@ -114,7 +114,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const apiUrl = import.meta.env.VITE_API_URL || '';
       const response = await fetch(`${apiUrl}/api/auth/login`, {
         method: 'POST',
         headers: {
@@ -209,6 +209,15 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGuestAccess = () => {
+    localStorage.setItem("isAuthenticated", "true");
+    localStorage.setItem("userEmail", "guest@skycast.app");
+    localStorage.setItem("userName", "Guest User");
+    localStorage.setItem("userId", "guest-demo-user");
+    localStorage.setItem("loginTime", new Date().toISOString());
+    navigate("/home", { replace: true });
   };
 
   // Handle password input changes
@@ -312,6 +321,27 @@ export default function Login() {
             disabled={loading || !!lockoutTime}
           >
             {loading ? "Authenticating..." : "Sign In"}
+          </button>
+
+          <button 
+            type="button" 
+            className="guest-access-btn" 
+            onClick={handleGuestAccess}
+            style={{
+              width: "100%",
+              marginTop: "0.75rem",
+              padding: "0.85rem",
+              borderRadius: "14px",
+              border: "1px solid rgba(56, 189, 248, 0.4)",
+              background: "rgba(56, 189, 248, 0.12)",
+              color: "#38bdf8",
+              fontWeight: 600,
+              fontSize: "0.95rem",
+              cursor: "pointer",
+              transition: "all 0.2s ease"
+            }}
+          >
+            Explore as Guest / Preview App
           </button>
         </form>
 

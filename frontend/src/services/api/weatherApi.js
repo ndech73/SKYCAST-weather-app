@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001/api/weather';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '/api/weather';
 const REQUEST_TIMEOUT = 10000;
 const MAX_RETRIES = 2;
 
@@ -358,7 +358,7 @@ const getMockHistoricalData = (city, days) => {
 export const weatherAPI = {
   getWeatherByCoords: async (lat, lon) => {
     try {
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const baseUrl = import.meta.env.VITE_API_URL || '';
       const url = `${baseUrl}/api/weather?lat=${lat}&lon=${lon}`;
       console.log('Fetching weather by coords:', { lat, lon, url });
       const response = await fetchWithRetry(url);
@@ -390,7 +390,7 @@ export const weatherAPI = {
     try {
       const validCity = validateInput(city);
       const encodedCity = encodeURIComponent(validCity);
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const baseUrl = import.meta.env.VITE_API_URL || '';
       const url = `${baseUrl}/api/weather/forecast/${encodedCity}`;
       const response = await fetchWithRetry(url);
       const data = await handleResponse(response);
@@ -406,7 +406,7 @@ export const weatherAPI = {
     try {
       const validCity = validateInput(city);
       const encodedCity = encodeURIComponent(validCity);
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const baseUrl = import.meta.env.VITE_API_URL || '';
       const url = `${baseUrl}/api/weather/historical/${encodedCity}?days=${days}`;
       const response = await fetchWithRetry(url);
       return await handleResponse(response);
@@ -457,7 +457,7 @@ export const weatherAPI = {
   
   healthCheck: async () => {
     try {
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const baseUrl = import.meta.env.VITE_API_URL || '';
       const response = await fetchWithTimeout(`${baseUrl}/health`, {}, 5000);
       return response.ok;
     } catch (error) {
