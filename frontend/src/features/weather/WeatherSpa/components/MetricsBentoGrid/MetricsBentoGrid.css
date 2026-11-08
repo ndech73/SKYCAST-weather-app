@@ -1,0 +1,315 @@
+/* =====================================================
+   METRICS BENTO GRID STYLING (2x2 FROSTED GLASS BOX)
+   Moon Phase, Atmospheric Pressure, Visibility, Dew Point
+   ===================================================== */
+
+.metrics-bento-section {
+  width: 100%;
+}
+
+.metrics-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bento-metric-card {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 160px;
+}
+
+/* Card Header & Badges */
+.bento-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.bento-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.bento-icon {
+  font-size: 1.05rem;
+}
+
+.moon-tint { color: #c084fc; filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.4)); }
+.pressure-tint { color: #38bdf8; filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.4)); }
+.visibility-tint { color: #34d399; filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.4)); }
+.dewpoint-tint { color: #60a5fa; filter: drop-shadow(0 0 5px rgba(96, 165, 250, 0.4)); }
+
+.bento-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  line-height: 1.2;
+}
+
+.illumination-badge {
+  background: rgba(192, 132, 252, 0.18);
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.35);
+}
+
+.trend-badge.rising {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.trend-badge.falling {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.trend-badge.steady {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.trend-arrow {
+  font-size: 0.85rem;
+}
+
+.clarity-badge {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.comfort-green {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.comfort-amber {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.comfort-red {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.comfort-cyan {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* 1. Moon Phase Card Details */
+.moon-card-body {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: auto 0;
+}
+
+.moon-illustration-box {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.moon-disc-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.moon-meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.moon-phase-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+}
+
+.moon-sub-times {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.moon-sub-times strong {
+  color: #ffffff;
+}
+
+/* 2. Atmospheric Pressure Details */
+.pressure-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pressure-main-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.pressure-val-large {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.pressure-unit-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #38bdf8;
+}
+
+.pressure-secondary-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+}
+
+.pressure-inhg {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+}
+
+.pressure-delta {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+/* 3. Visibility Details */
+.visibility-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.visibility-main-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.visibility-val-large {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.visibility-unit-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #34d399;
+}
+
+.clarity-track-bar {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.clarity-fill {
+  height: 100%;
+  background: linear-gradient(to right, #38bdf8, #34d399);
+  border-radius: 999px;
+  transition: width 0.8s ease;
+}
+
+/* 4. Dew Point Details */
+.dewpoint-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.dewpoint-main-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.dewpoint-val-large {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.dewpoint-unit-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #60a5fa;
+}
+
+.dewpoint-scale-bar {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #38bdf8 0%, #34d399 40%, #f59e0b 70%, #ef4444 100%);
+  margin: 0.15rem 0;
+}
+
+.dewpoint-thumb-indicator {
+  position: absolute;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 6px #ffffff;
+  transition: left 0.8s ease;
+}
+
+/* Footer Description */
+.bento-footer-status {
+  margin: 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.3;
+}
+
+@media (max-width: 480px) {
+  .metrics-bento-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+}

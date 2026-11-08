@@ -1,322 +1,185 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { 
-  IoChevronBackOutline, 
-  IoChevronForwardOutline, 
-  IoPulseOutline,
-  IoCheckmarkCircleOutline,
-  IoWarningOutline
-} from 'react-icons/io5';
-import AnimatedMeshBackground from './components/AnimatedMeshBackground/AnimatedMeshBackground.jsx';
-import WeatherHero from './components/WeatherHero/WeatherHero.jsx';
-import HourlySplineCard from './components/HourlySplineCard/HourlySplineCard.jsx';
-import WeeklyForecastCard from './components/WeeklyForecastCard/WeeklyForecastCard.jsx';
-import HumidityDewCard from './components/HumidityDewCard/HumidityDewCard.jsx';
-import WindCompassCard from './components/WindCompassCard/WindCompassCard.jsx';
-import UvIndexGaugeCard from './components/UvIndexGaugeCard/UvIndexGaugeCard.jsx';
-import AirQualityCard from './components/AirQualityCard/AirQualityCard.jsx';
-import { MOCK_WEATHER_DATA, WEATHER_PRESETS } from './weatherMockStates.js';
+import React, { useState, useCallback, useMemo } from 'react';
+import DynamicSolarBackground from './components/DynamicSolarBackground/DynamicSolarBackground.jsx';
+import VerticalHeader from './components/VerticalHeader/VerticalHeader.jsx';
+import VerticalHero from './components/VerticalHero/VerticalHero.jsx';
+import MetricsBentoGrid from './components/MetricsBentoGrid/MetricsBentoGrid.jsx';
+import WhatToWearCard from './components/LifestyleCards/WhatToWearCard.jsx';
+import OutdoorActivitiesCard from './components/LifestyleCards/OutdoorActivitiesCard.jsx';
+import { SOLAR_PRESETS, MOCK_SOLAR_WEATHER } from './weatherDataService.js';
 import { weatherAPI } from '../../../services/api/weatherApi.js';
 import './WeatherSpa.css';
 
 /**
- * WeatherSpa
- * High-performance, viewport-fitted single-page application (SPA)
- * featuring contextual glassmorphism, weather-reactive mesh gradient animations,
- * and an intuitive horizontal snap rail for weather metrics.
+ * WeatherSpa (Vertical Single-Page Application)
+ * - Viewport-optimized vertical layout with contextual glassmorphism.
+ * - Automatic Day/Night & Weather background engine.
+ * - Top-left Time/Date & Top-right Detected Location.
+ * - Bold temperature hero with high-end animated weather glyph.
+ * - 2x2 Glassmorphism Bento Grid (Moon Phase, Pressure, Visibility, Dew Point).
+ * - Lifestyle Insight cards ("What to Wear", "Outdoor Activities").
  */
 const WeatherSpa = () => {
-  // Preset state (CLEAR_DAY, RAINY_EVENING, NIGHT_SKY, THUNDERSTORM)
-  const [activePreset, setActivePreset] = useState(WEATHER_PRESETS.CLEAR_DAY);
-  const [weatherData, setWeatherData] = useState(MOCK_WEATHER_DATA[WEATHER_PRESETS.CLEAR_DAY]);
-  
+  // Active solar preset state (defaulting to Day Clear, preview toggleable)
+  const [activePresetKey, setActivePresetKey] = useState(SOLAR_PRESETS.DAY_CLEAR);
+  const [customWeatherData, setCustomWeatherData] = useState(null);
+
   // Temperature unit (°C / °F)
   const [tempUnit, setTempUnit] = useState('°C');
 
-  // Active card index in horizontal carousel
-  const [activeCardIndex, setActiveCardIndex] = useState(0);
-
-  // Status notification / feedback toast
+  // Feedback toast state
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Horizontal scroll rail ref
-  const railRef = useRef(null);
+  // Active weather data object
+  const weather = useMemo(() => {
+    if (customWeatherData) return customWeatherData;
+    return MOCK_SOLAR_WEATHER[activePresetKey] || MOCK_SOLAR_WEATHER[SOLAR_PRESETS.DAY_CLEAR];
+  }, [activePresetKey, customWeatherData]);
 
-  // Show temporary toast notification
+  // Show temporary feedback toast
   const showToast = useCallback((msg, type = 'info') => {
     setToastMessage({ msg, type });
     setTimeout(() => {
       setToastMessage(null);
-    }, 3500);
+    }, 3200);
   }, []);
 
-  // Preset switch handler
-  const handleSelectPreset = (presetKey) => {
-    if (MOCK_WEATHER_DATA[presetKey]) {
-      setActivePreset(presetKey);
-      setWeatherData(MOCK_WEATHER_DATA[presetKey]);
-      showToast(`Switched to ${presetKey.replace('_', ' ').toLowerCase()} atmosphere`, 'info');
+  // Toggle Day / Night preview states
+  const handleToggleDayNight = () => {
+    setCustomWeatherData(null);
+    if (!weather.isNight) {
+      setActivePresetKey(SOLAR_PRESETS.NIGHT_CLEAR);
+      showToast('Switched to Nighttime atmosphere (Tokyo)', 'info');
+    } else {
+      setActivePresetKey(SOLAR_PRESETS.DAY_CLEAR);
+      showToast('Switched to Daytime atmosphere (Nairobi)', 'info');
     }
   };
 
-  // Temperature unit toggle
+  // Toggle Temperature Unit
   const handleToggleUnit = () => {
     setTempUnit((prev) => (prev === '°C' ? '°F' : '°C'));
   };
 
-  // City Search handler with graceful fallback
+  // Handle City Search with live API or fallback
   const handleSearchCity = async (cityName) => {
-    showToast(`Searching weather for "${cityName}"...`, 'info');
+    showToast(`Searching atmospheric data for "${cityName}"...`, 'info');
     try {
       if (weatherAPI && typeof weatherAPI.getCurrentWeather === 'function') {
-        const liveWeather = await weatherAPI.getCurrentWeather(cityName);
-        if (liveWeather && liveWeather.city) {
-          // Adapt live weather into SPA structure
-          const tempC = Math.round(liveWeather.temperature ?? 22);
-          const cond = liveWeather.condition || 'Clear Sky';
-          const isNight = Boolean(liveWeather.isNight);
-          
-          let conditionType = 'clear_day';
-          const lowerCond = cond.toLowerCase();
-          if (lowerCond.includes('rain') || lowerCond.includes('drizzle')) conditionType = 'rainy';
-          else if (lowerCond.includes('thunder') || lowerCond.includes('storm')) conditionType = 'thunderstorm';
-          else if (isNight || lowerCond.includes('night')) conditionType = 'night';
+        const live = await weatherAPI.getCurrentWeather(cityName);
+        if (live && live.city) {
+          const tempC = Math.round(live.temperature ?? 22);
+          const cond = live.condition || 'Clear Sky';
+          const isNight = Boolean(live.isNight);
 
-          const adaptedData = {
-            ...weatherData,
-            city: liveWeather.city,
-            country: liveWeather.country || 'Global',
-            localTime: new Date().toLocaleTimeString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }),
+          let conditionGroup = 'clear';
+          const lowerCond = cond.toLowerCase();
+          if (lowerCond.includes('storm') || lowerCond.includes('thunder')) conditionGroup = 'storm';
+          else if (lowerCond.includes('rain') || lowerCond.includes('drizzle')) conditionGroup = 'rain';
+
+          const adapted = {
+            ...weather,
+            city: live.city,
+            country: live.country || 'Global',
+            region: live.country || 'Global Region',
+            localTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             temperature: tempC,
-            feelsLike: Math.round(liveWeather.feelsLike ?? tempC + 1),
-            highTemp: Math.round(liveWeather.high ?? tempC + 3),
-            lowTemp: Math.round(liveWeather.low ?? tempC - 4),
+            feelsLike: Math.round(live.feelsLike ?? tempC + 1),
+            highTemp: Math.round(live.high ?? tempC + 3),
+            lowTemp: Math.round(live.low ?? tempC - 4),
             condition: cond,
-            conditionType,
+            conditionGroup,
             isNight,
-            humidity: {
-              percentage: liveWeather.humidity ?? 55,
-              dewPoint: Math.round(tempC - (100 - (liveWeather.humidity ?? 55)) / 5),
-              status: (liveWeather.humidity ?? 55) > 70 ? 'High' : 'Comfortable',
-              description: `Relative humidity at ${liveWeather.humidity ?? 55}%.`
-            },
-            wind: {
-              speed: Math.round(liveWeather.windSpeed ?? 14),
-              unit: 'km/h',
-              gust: Math.round((liveWeather.windSpeed ?? 14) * 1.4),
-              degree: liveWeather.windDegree ?? 180,
-              direction: liveWeather.windDirection || 'S',
-              status: 'Moderate Breeze'
+            humidity: live.humidity ?? 55,
+            windSpeed: Math.round(live.windSpeed ?? 14),
+            dewPoint: {
+              valueC: Math.round(tempC - (100 - (live.humidity ?? 55)) / 5),
+              valueF: Math.round((tempC - (100 - (live.humidity ?? 55)) / 5) * 9 / 5 + 32),
+              comfortRating: (live.humidity ?? 55) > 75 ? 'Muggy' : 'Comfortable',
+              comfortScalePct: (live.humidity ?? 55),
+              description: `Relative humidity at ${live.humidity ?? 55}%.`
             }
           };
 
-          setWeatherData(adaptedData);
-          showToast(`Displaying live conditions for ${liveWeather.city}`, 'success');
+          setCustomWeatherData(adapted);
+          showToast(`Live conditions loaded for ${live.city}`, 'success');
           return;
         }
       }
     } catch (err) {
-      console.warn('Live API request failed, falling back to simulated data:', err.message);
+      console.warn('Live API lookup failed, falling back to simulated data:', err.message);
     }
 
-    // Dynamic mock fallback for queried city
-    const synthesizedData = {
-      ...weatherData,
+    // Dynamic mock fallback
+    const synthesized = {
+      ...weather,
       city: cityName.charAt(0).toUpperCase() + cityName.slice(1),
-      country: 'Global Location',
-      localTime: 'Live Local Time'
+      region: 'Detected Location',
+      localTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
-    setWeatherData(synthesizedData);
+    setCustomWeatherData(synthesized);
     showToast(`Loaded ${cityName} conditions`, 'success');
   };
 
-  // Horizontal scroll tracking to update active indicator
-  const handleRailScroll = () => {
-    if (!railRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = railRef.current;
-    const cards = railRef.current.children;
-    if (!cards || cards.length === 0) return;
-
-    // Determine closest card
-    let closestIndex = 0;
-    let minDistance = Infinity;
-    const railCenter = scrollLeft + clientWidth / 2;
-
-    for (let i = 0; i < cards.length; i++) {
-      const card = cards[i];
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const distance = Math.abs(railCenter - cardCenter);
-      if (distance < minDistance) {
-        minDistance = distance;
-        closestIndex = i;
-      }
-    }
-
-    setActiveCardIndex(closestIndex);
-  };
-
-  // Programmatic scroll by card index
-  const scrollToCard = (index) => {
-    if (!railRef.current) return;
-    const cards = railRef.current.children;
-    if (cards && cards[index]) {
-      cards[index].scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'start'
-      });
-      setActiveCardIndex(index);
-    }
-  };
-
-  // Navigation arrow buttons
-  const scrollRail = (direction) => {
-    if (!railRef.current) return;
-    const scrollAmount = direction === 'next' ? 320 : -320;
-    railRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-  };
-
-  // Keyboard navigation (ArrowLeft / ArrowRight)
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight') {
-        scrollRail('next');
-      } else if (e.key === 'ArrowLeft') {
-        scrollRail('prev');
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // Contextual theme detection: Night or Stormy uses darker glass, Clear Day uses luminous glass
-  const isNightOrStorm = 
-    weatherData.isNight || 
-    weatherData.conditionType === 'night' || 
-    weatherData.conditionType === 'thunderstorm' ||
-    weatherData.conditionType === 'rainy';
-
-  const themeClass = isNightOrStorm ? 'theme-night-storm' : 'theme-daytime';
-
-  // Card meta for pagination dots
-  const CARD_TABS = [
-    { label: 'Hourly Spline', index: 0 },
-    { label: '7-Day Outlook', index: 1 },
-    { label: 'Humidity & Dew', index: 2 },
-    { label: 'Wind & Gusts', index: 3 },
-    { label: 'UV Index', index: 4 },
-    { label: 'Air Quality', index: 5 }
-  ];
+  // Glassmorphism theme class based on solar status (Day vs Night/Storm)
+  const isDarkOrNight = weather.isNight || weather.conditionGroup === 'storm' || weather.conditionGroup === 'rain';
+  const themeClass = isDarkOrNight ? 'theme-night-mode' : 'theme-day-mode';
 
   return (
-    <div className={`weather-spa-shell ${themeClass}`}>
-      {/* 1. Dynamic Animated Mesh Gradient Background */}
-      <AnimatedMeshBackground 
-        conditionType={weatherData.conditionType} 
-        isNight={weatherData.isNight} 
+    <div className={`weather-vertical-spa ${themeClass}`}>
+      {/* 1. Dynamic Day/Night & Weather Background Engine */}
+      <DynamicSolarBackground
+        isNight={weather.isNight}
+        conditionGroup={weather.conditionGroup}
       />
 
-      {/* 2. Main SPA Viewport-Fitted Layout */}
-      <main className="spa-main-container">
-        {/* Top Hero Section */}
-        <WeatherHero
-          weather={weatherData}
-          activePreset={activePreset}
-          onSelectPreset={handleSelectPreset}
-          onSearchCity={handleSearchCity}
-          tempUnit={tempUnit}
-          onToggleUnit={handleToggleUnit}
-        />
+      {/* 2. Vertically Stacked Glassmorphism Container */}
+      <div className="vertical-scroll-viewport">
+        <main className="vertical-spa-container">
+          {/* 1. Header: Time/Date on top-left, Detected Location on top-right */}
+          <VerticalHeader
+            weather={weather}
+            tempUnit={tempUnit}
+            onToggleUnit={handleToggleUnit}
+            onSearchCity={handleSearchCity}
+            onToggleDayNight={handleToggleDayNight}
+            isNight={weather.isNight}
+          />
 
-        {/* 3. Horizontal Carousel Rail Section */}
-        <section className="spa-carousel-section" aria-label="Detailed Weather Metrics Carousel">
-          <div className="spa-carousel-header">
-            <div className="carousel-title-group">
-              <span className="carousel-section-pill">
-                <IoPulseOutline className="pulse-icon" /> Live Atmospheric Metrics
-              </span>
-              <span className="carousel-swipe-hint">Swipe or scroll horizontally</span>
-            </div>
+          {/* 2. Hero Section: Bold temperature, condition, high/low, animated glyph */}
+          <VerticalHero
+            weather={weather}
+            tempUnit={tempUnit}
+            onToggleUnit={handleToggleUnit}
+          />
 
-            {/* Desktop Carousel Navigation Arrows */}
-            <div className="carousel-arrow-controls">
-              <button
-                className="carousel-nav-arrow"
-                onClick={() => scrollRail('prev')}
-                aria-label="Scroll left to previous card"
-                title="Previous Metric"
-              >
-                <IoChevronBackOutline />
-              </button>
-              <button
-                className="carousel-nav-arrow"
-                onClick={() => scrollRail('next')}
-                aria-label="Scroll right to next card"
-                title="Next Metric"
-              >
-                <IoChevronForwardOutline />
-              </button>
-            </div>
-          </div>
+          {/* 3. Metric Cards (2x2 Frosted Glass Bento Box) */}
+          <MetricsBentoGrid
+            weather={weather}
+            tempUnit={tempUnit}
+          />
 
-          {/* Horizontally Scrollable Rail with CSS Snap Points */}
-          <div 
-            className="spa-cards-rail" 
-            ref={railRef} 
-            onScroll={handleRailScroll}
-            tabIndex={0}
-            role="region"
-            aria-label="Weather metrics cards"
-          >
-            {/* Card 1: Hourly Timeline with SVG Spline Curve */}
-            <HourlySplineCard hourly={weatherData.hourly} tempUnit={tempUnit} />
+          {/* 4. Lifestyle & Contextual Card: What to Wear */}
+          <WhatToWearCard
+            weather={weather}
+            tempUnit={tempUnit}
+          />
 
-            {/* Card 2: 7-Day Forecast with Gradient Min/Max Bars */}
-            <WeeklyForecastCard daily={weatherData.daily} tempUnit={tempUnit} />
+          {/* 5. Lifestyle & Contextual Card: Outdoor Activities */}
+          <OutdoorActivitiesCard
+            weather={weather}
+          />
 
-            {/* Card 3: Humidity & Dew Point with Radial Meter */}
-            <HumidityDewCard humidity={weatherData.humidity} tempUnit={tempUnit} />
+          {/* Minimalist Footer Attribution */}
+          <footer className="vertical-spa-footer">
+            <span>SkyCast Atmospheric Intelligence • Real-time Solar Telemetry</span>
+          </footer>
+        </main>
+      </div>
 
-            {/* Card 4: Wind Speed & Compass Direction Pointer */}
-            <WindCompassCard wind={weatherData.wind} />
-
-            {/* Card 5: UV Index Radial Gauge & Sun Protection Advisory */}
-            <UvIndexGaugeCard uv={weatherData.uv} />
-
-            {/* Card 6: Air Quality (AQI) & Pollutant Breakdown */}
-            <AirQualityCard aqi={weatherData.aqi} />
-          </div>
-
-          {/* 4. Carousel Pagination Indicator Dots */}
-          <nav className="carousel-pagination" aria-label="Carousel pagination">
-            {CARD_TABS.map((tab) => (
-              <button
-                key={tab.index}
-                className={`pagination-dot ${activeCardIndex === tab.index ? 'active' : ''}`}
-                onClick={() => scrollToCard(tab.index)}
-                aria-label={`Jump to ${tab.label}`}
-                title={tab.label}
-              />
-            ))}
-          </nav>
-        </section>
-      </main>
-
-      {/* Floating Status Toast Notification */}
+      {/* Interaction Toast */}
       {toastMessage && (
-        <aside 
-          className={`spa-status-toast toast-${toastMessage.type}`} 
-          role="status" 
-          aria-live="polite"
-        >
-          {toastMessage.type === 'success' ? (
-            <IoCheckmarkCircleOutline className="toast-icon success" />
-          ) : toastMessage.type === 'error' ? (
-            <IoWarningOutline className="toast-icon error" />
-          ) : (
-            <IoPulseOutline className="toast-icon info" />
-          )}
-          <span className="toast-text">{toastMessage.msg}</span>
+        <aside className={`spa-floating-toast toast-${toastMessage.type}`} role="status">
+          <span>{toastMessage.msg}</span>
         </aside>
       )}
     </div>

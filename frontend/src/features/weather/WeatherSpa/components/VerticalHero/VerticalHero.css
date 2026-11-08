@@ -1,0 +1,145 @@
+/* =====================================================
+   VERTICAL HERO STYLING
+   Prominent temperature, condition label, high/low badge,
+   and animated weather glyph
+   ===================================================== */
+
+.vertical-hero-card {
+  width: 100%;
+  padding: 1.5rem 1.75rem;
+  box-sizing: border-box;
+}
+
+.hero-content-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.hero-primary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+/* Temperature Row */
+.hero-temp-row {
+  display: flex;
+  align-items: flex-start;
+  line-height: 0.9;
+}
+
+.hero-temp-value {
+  font-size: 4.5rem;
+  font-weight: 850;
+  letter-spacing: -3px;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.hero-degree-unit {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem 0.2rem 0;
+  line-height: 1;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.hero-degree-unit:hover {
+  transform: scale(1.15);
+  color: #7dd3fc;
+}
+
+/* Condition Heading */
+.hero-condition-heading {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.3px;
+}
+
+/* High/Low & Feels Like Row */
+.hero-submetrics-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.hero-highlow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.hl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.hl-pill.high {
+  color: #fca5a5;
+}
+
+.hl-pill.low {
+  color: #93c5fd;
+}
+
+.hl-arrow {
+  font-size: 0.85rem;
+}
+
+.hl-divider {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.7rem;
+}
+
+.hero-feels-like {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.hero-feels-like strong {
+  color: #ffffff;
+}
+
+/* Glyph Container */
+.hero-glyph-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .vertical-hero-card {
+    padding: 1.25rem 1.25rem;
+  }
+
+  .hero-temp-value {
+    font-size: 3.75rem;
+  }
+
+  .hero-condition-heading {
+    font-size: 1.25rem;
+  }
+
+  .weather-glyph-wrapper {
+    width: 75px;
+    height: 75px;
+  }
+}

@@ -1,0 +1,111 @@
+/* =====================================================
+   ANIMATED WEATHER GLYPH STYLING
+   Hardware-accelerated CSS vector animations
+   ===================================================== */
+
+.weather-glyph-wrapper {
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.glyph-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Sun Animation */
+.sun-rays-group {
+  transform-origin: 50px 50px;
+  animation: sun-corona-spin 22s linear infinite;
+}
+
+.sun-ray-stroke {
+  stroke: #fbbf24;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.sun-core-pulse {
+  animation: sun-core-breathe 4s ease-in-out infinite alternate;
+  transform-origin: 50px 50px;
+}
+
+@keyframes sun-corona-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sun-core-breathe {
+  0% { transform: scale(0.96); filter: drop-shadow(0 0 6px #f59e0b); }
+  100% { transform: scale(1.04); filter: drop-shadow(0 0 16px #fbbf24); }
+}
+
+/* Moon Animation */
+.moon-crescent-float {
+  animation: moon-hover 5s ease-in-out infinite alternate;
+  transform-origin: 50px 50px;
+}
+
+@keyframes moon-hover {
+  0% { transform: translateY(0px) rotate(-2deg); }
+  100% { transform: translateY(-3px) rotate(2deg); filter: drop-shadow(0 0 12px rgba(186, 230, 253, 0.9)); }
+}
+
+.glyph-star-sparkle {
+  animation: glyph-star-twinkle 2s ease-in-out infinite alternate;
+  transform-origin: 68px 26px;
+}
+
+@keyframes glyph-star-twinkle {
+  0% { transform: translate(68px, 26px) scale(0.4); opacity: 0.3; }
+  100% { transform: translate(68px, 26px) scale(1.2); opacity: 1; filter: drop-shadow(0 0 5px #ffffff); }
+}
+
+/* Cloud Bob & Lightning Flash */
+.cloud-bob {
+  animation: cloud-float 4s ease-in-out infinite alternate;
+  transform-origin: 50px 48px;
+}
+
+@keyframes cloud-float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-2.5px); }
+}
+
+.lightning-bolt-flash {
+  animation: bolt-flash 3.5s ease-in-out infinite;
+  transform-origin: 50px 60px;
+}
+
+@keyframes bolt-flash {
+  0%, 85%, 92%, 96%, 100% { opacity: 0; transform: scale(0.9); }
+  86% { opacity: 1; transform: scale(1.1); filter: drop-shadow(0 0 10px #fef08a); }
+  87% { opacity: 0.2; }
+  88% { opacity: 1; filter: drop-shadow(0 0 14px #f59e0b); }
+  93% { opacity: 0.9; }
+}
+
+/* Falling Rain Drops */
+.rain-drop {
+  stroke: #38bdf8;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: rain-drip 1.2s linear infinite;
+}
+
+.rain-drop.drop-1 { animation-delay: 0s; }
+.rain-drop.drop-2 { animation-delay: 0.4s; }
+.rain-drop.drop-3 { animation-delay: 0.8s; }
+
+@keyframes rain-drip {
+  0% { transform: translateY(-8px); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
+}
