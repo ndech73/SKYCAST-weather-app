@@ -1,3 +1,5 @@
+import { getLiveLocationDateTime } from '../../../utils/dateTime.js';
+
 /**
  * Weather Data Service & Lifestyle Insight Engine
  * Generates realistic day/night atmospheric states, solar & lunar data,
@@ -11,15 +13,21 @@ export const SOLAR_PRESETS = {
   NIGHT_STORM: 'NIGHT_STORM'
 };
 
+const nairobiClock = getLiveLocationDateTime(new Date(), 'Africa/Nairobi');
+const londonClock = getLiveLocationDateTime(new Date(), 'Europe/London');
+const tokyoClock = getLiveLocationDateTime(new Date(), 'Asia/Tokyo');
+const miamiClock = getLiveLocationDateTime(new Date(), 'America/New_York');
+
 export const MOCK_SOLAR_WEATHER = {
   [SOLAR_PRESETS.DAY_CLEAR]: {
     id: SOLAR_PRESETS.DAY_CLEAR,
     city: 'Nairobi',
     country: 'Kenya',
     region: 'Nairobi County',
-    localTime: '10:54 AM',
-    weekday: 'Sunday',
-    dateStr: 'November 8, 2026',
+    timeZone: 'Africa/Nairobi',
+    localTime: nairobiClock.localTime,
+    weekday: nairobiClock.weekday,
+    dateStr: nairobiClock.dateStr,
     isNight: false,
     temperature: 25,
     feelsLike: 26,
@@ -84,9 +92,10 @@ export const MOCK_SOLAR_WEATHER = {
     city: 'London',
     country: 'United Kingdom',
     region: 'Greater London',
-    localTime: '02:40 PM',
-    weekday: 'Sunday',
-    dateStr: 'November 8, 2026',
+    timeZone: 'Europe/London',
+    localTime: londonClock.localTime,
+    weekday: londonClock.weekday,
+    dateStr: londonClock.dateStr,
     isNight: false,
     temperature: 14,
     feelsLike: 12,
@@ -146,9 +155,10 @@ export const MOCK_SOLAR_WEATHER = {
     city: 'Tokyo',
     country: 'Japan',
     region: 'Kanto',
-    localTime: '11:15 PM',
-    weekday: 'Sunday',
-    dateStr: 'November 8, 2026',
+    timeZone: 'Asia/Tokyo',
+    localTime: tokyoClock.localTime,
+    weekday: tokyoClock.weekday,
+    dateStr: tokyoClock.dateStr,
     isNight: true,
     temperature: 17,
     feelsLike: 17,
@@ -208,9 +218,10 @@ export const MOCK_SOLAR_WEATHER = {
     city: 'Miami',
     country: 'United States',
     region: 'Florida',
-    localTime: '09:30 PM',
-    weekday: 'Sunday',
-    dateStr: 'November 8, 2026',
+    timeZone: 'America/New_York',
+    localTime: miamiClock.localTime,
+    weekday: miamiClock.weekday,
+    dateStr: miamiClock.dateStr,
     isNight: true,
     temperature: 24,
     feelsLike: 27,

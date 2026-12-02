@@ -1,10 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
+import { LuMapPin } from "react-icons/lu";
+import DynamicBackground from "../../../components/common/DynamicBackground/index.js";
+import { useWeather } from "../../../context/weatherContext.jsx";
 import "./Register.css";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { isNight, conditionGroup, weatherCondition, activeCity } = useWeather();
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -154,12 +158,18 @@ export default function Register() {
   const passwordRequirements = validatePassword(formData.password);
 
   return (
-    <div className="register-container">
-      <div className="register-cloud"></div>
-      <div className="register-cloud"></div>
-      <div className="register-cloud"></div>
+    <div className={`register-container ${isNight ? "auth-theme-night" : "auth-theme-day"}`}>
+      <DynamicBackground
+        isNight={isNight}
+        conditionGroup={conditionGroup}
+        condition={weatherCondition}
+      />
 
       <div className="register-card">
+        <div className="auth-atmosphere-badge" title="Live Atmospheric Backdrop">
+          <LuMapPin size={12} />
+          <span>{activeCity} • {weatherCondition}</span>
+        </div>
         <h1 className="register-title">SkyCast</h1>
         <p className="register-subtitle">Create Your Account</p>
 
@@ -190,23 +200,10 @@ export default function Register() {
 
           <button type="submit" className="register-btn" disabled={loading}>{loading ? "Creating Account..." : "Create Account"}</button>
           
-          <button 
-            type="button" 
-            className="guest-access-btn" 
+          <button
+            type="button"
+            className="guest-access-btn"
             onClick={handleGuestAccess}
-            style={{
-              width: "100%",
-              marginTop: "0.75rem",
-              padding: "0.85rem",
-              borderRadius: "14px",
-              border: "1px solid rgba(56, 189, 248, 0.4)",
-              background: "rgba(56, 189, 248, 0.12)",
-              color: "#38bdf8",
-              fontWeight: 600,
-              fontSize: "0.95rem",
-              cursor: "pointer",
-              transition: "all 0.2s ease"
-            }}
           >
             Explore as Guest / Preview App
           </button>

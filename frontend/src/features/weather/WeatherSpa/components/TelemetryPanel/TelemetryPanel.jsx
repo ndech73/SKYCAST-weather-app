@@ -1,36 +1,98 @@
 import React from 'react';
-import { 
-  LuCompass, 
-  LuMoon, 
-  LuGauge, 
-  LuEye, 
-  LuDroplets, 
-  LuTrendingUp, 
-  LuTrendingDown, 
-  LuMinus 
+import {
+  LuCompass,
+  LuEye,
+  LuDroplets,
+  LuTrendingUp,
+  LuTrendingDown,
+  LuMinus
 } from 'react-icons/lu';
 import './TelemetryPanel.css';
 
 /**
- * Minimalist SVG Moon Glyph
+ * Enlarged Animated SVG Moon Glyph
  */
 const MinimalistMoonGlyph = ({ fraction = 0.5, phaseName = '' }) => {
   const isWaxing = phaseName.toLowerCase().includes('waxing') || phaseName.toLowerCase().includes('first');
   const clampedFraction = Math.min(Math.max(fraction, 0.05), 0.95);
 
   return (
-    <div className="mini-moon-wrap" title={`Moon Illumination: ${Math.round(clampedFraction * 100)}%`}>
-      <svg className="mini-moon-svg" viewBox="0 0 40 40">
-        <circle cx="20" cy="20" r="16" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.2)" strokeWidth="1" />
+    <div className="telemetry-visual-wrap moon-visual-wrap" title={`Moon Illumination: ${Math.round(clampedFraction * 100)}%`}>
+      <span className="visual-aura-ring moon-aura-ring" aria-hidden="true" />
+      <svg className="telemetry-visual-svg moon-svg" viewBox="0 0 56 56">
+        <circle
+          cx="28"
+          cy="28"
+          r="21"
+          fill="rgba(255, 255, 255, 0.1)"
+          stroke="rgba(216, 180, 254, 0.35)"
+          strokeWidth="1.25"
+        />
         <path
           d={
             isWaxing
-              ? `M 20 4 A 16 16 0 0 1 20 36 A ${16 * Math.abs(1 - clampedFraction * 2)} 16 0 0 ${clampedFraction >= 0.5 ? '1' : '0'} 20 4 Z`
-              : `M 20 4 A 16 16 0 0 0 20 36 A ${16 * Math.abs(1 - clampedFraction * 2)} 16 0 0 ${clampedFraction >= 0.5 ? '0' : '1'} 20 4 Z`
+              ? `M 28 7 A 21 21 0 0 1 28 49 A ${21 * Math.abs(1 - clampedFraction * 2)} 21 0 0 ${clampedFraction >= 0.5 ? '1' : '0'} 28 7 Z`
+              : `M 28 7 A 21 21 0 0 0 28 49 A ${21 * Math.abs(1 - clampedFraction * 2)} 21 0 0 ${clampedFraction >= 0.5 ? '0' : '1'} 28 7 Z`
           }
-          fill="#e2e8f0"
-          filter="drop-shadow(0 0 3px rgba(255, 255, 255, 0.8))"
+          fill="#f1f5f9"
+          filter="drop-shadow(0 0 5px rgba(226, 232, 240, 0.75))"
         />
+        <circle cx="34" cy="21" r="2.2" fill="rgba(148, 163, 184, 0.3)" />
+        <circle cx="37" cy="31" r="1.6" fill="rgba(148, 163, 184, 0.26)" />
+        <circle cx="31" cy="37" r="1.3" fill="rgba(148, 163, 184, 0.24)" />
+      </svg>
+    </div>
+  );
+};
+
+/**
+ * Enlarged Animated SVG Barometric Pressure Gauge
+ */
+const BarometricGaugeGlyph = ({ valueHpa = 1014, trend = 'Steady' }) => {
+  const clamped = Math.min(Math.max(Number(valueHpa) || 1013, 980), 1040);
+  const ratio = (clamped - 980) / 60; // 0..1
+  const needleAngle = -115 + ratio * 230; // -115deg (Low) to +115deg (High)
+  const trendClass = trend.toLowerCase();
+
+  return (
+    <div className={`telemetry-visual-wrap pressure-visual-wrap ${trendClass}`} title={`Barometric Pressure: ${clamped} hPa (${trend})`}>
+      <svg className="telemetry-visual-svg gauge-svg" viewBox="0 0 56 56">
+        {/* Background Dial Arc */}
+        <path
+          d="M 11.5 41.5 A 21 21 0 1 1 44.5 41.5"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.16)"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        {/* Luminous Active Arc */}
+        <path
+          d="M 11.5 41.5 A 21 21 0 1 1 44.5 41.5"
+          fill="none"
+          stroke="#38bdf8"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray="96"
+          strokeDashoffset={Math.round(96 * (1 - ratio))}
+          className="gauge-active-arc"
+        />
+        {/* Animated Gauge Needle */}
+        <g
+          className="gauge-needle-group"
+          style={{ '--needle-angle': `${needleAngle}deg` }}
+        >
+          <line
+            x1="28"
+            y1="28"
+            x2="28"
+            y2="12"
+            stroke="#f8fafc"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <circle cx="28" cy="28" r="3.6" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.2" />
+        </g>
+        <text x="28" y="47" textAnchor="middle" className="gauge-unit-label">hPa</text>
       </svg>
     </div>
   );
@@ -38,18 +100,18 @@ const MinimalistMoonGlyph = ({ fraction = 0.5, phaseName = '' }) => {
 
 /**
  * TelemetryPanel
- * Unified secondary atmospheric telemetry panel (enclosed in a SINGLE frosted-glass container):
- * 1. Moon Phase (Phase Name + Illumination % + Accurate Minimalist SVG Moon)
- * 2. Atmospheric Pressure (Value in hPa/inHg + Directional Trend Arrow)
- * 3. Visibility (Distance in km/mi + Clarity Descriptor)
- * 4. Dew Point (Reading in °C/°F + Comfort Index Badge)
+ * Unified atmospheric telemetry section flowing in a clean vertical column layout:
+ * 1. Moon Phase (Enlarged animated SVG Moon + Illumination)
+ * 2. Atmospheric Pressure (Enlarged animated SVG Barometric Gauge + Trend)
+ * 3. Visibility (Enlarged animated Eye indicator + Clarity score)
+ * 4. Dew Point (Enlarged animated Droplets indicator + Comfort rating)
  */
 const TelemetryPanel = ({ telemetry = {}, tempUnit = '°C' }) => {
   const { moon = {}, pressure = {}, visibility = {}, dewPoint = {} } = telemetry;
 
   const displayDewPoint = tempUnit === '°F'
-    ? Math.round(dewPoint.valueC * 9 / 5 + 32)
-    : Math.round(dewPoint.valueC);
+    ? Math.round((dewPoint.valueC ?? 13) * 9 / 5 + 32)
+    : Math.round(dewPoint.valueC ?? 13);
 
   const getComfortClass = (rating = '') => {
     const r = rating.toLowerCase();
@@ -67,10 +129,13 @@ const TelemetryPanel = ({ telemetry = {}, tempUnit = '°C' }) => {
           <LuCompass className="telemetry-header-icon" />
           <h2 className="telemetry-title-text">Atmospheric Telemetry</h2>
         </div>
-        <span className="telemetry-panel-badge">Unified Telemetry</span>
+        <span className="telemetry-panel-badge">
+          <span className="badge-pulse-dot" aria-hidden="true" />
+          Unified Telemetry
+        </span>
       </div>
 
-      {/* 4 Unified Telemetry Rows (Enclosed without card boundaries) */}
+      {/* Vertical Column of Telemetry Metrics */}
       <div className="telemetry-sections-list">
         {/* 1. MOON PHASE */}
         <div className="telemetry-row-item">
@@ -94,9 +159,7 @@ const TelemetryPanel = ({ telemetry = {}, tempUnit = '°C' }) => {
         {/* 2. ATMOSPHERIC PRESSURE */}
         <div className="telemetry-row-item">
           <div className="telemetry-item-left">
-            <div className="telemetry-icon-box pressure-box">
-              <LuGauge className="telemetry-icon" />
-            </div>
+            <BarometricGaugeGlyph valueHpa={pressure.valueHpa || 1014} trend={pressure.trend || 'Steady'} />
             <div className="telemetry-text-block">
               <span className="telemetry-label">Pressure</span>
               <div className="telemetry-reading-inline">
@@ -108,7 +171,7 @@ const TelemetryPanel = ({ telemetry = {}, tempUnit = '°C' }) => {
           </div>
           <div className="telemetry-item-right">
             <span className={`telemetry-badge trend-badge ${(pressure.trend || 'Steady').toLowerCase()}`}>
-              {pressure.trend === 'Rising' ? <LuTrendingUp size={13} /> : pressure.trend === 'Falling' ? <LuTrendingDown size={13} /> : <LuMinus size={13} />}
+              {pressure.trend === 'Rising' ? <LuTrendingUp size={14} /> : pressure.trend === 'Falling' ? <LuTrendingDown size={14} /> : <LuMinus size={14} />}
               {pressure.trend || 'Steady'} {pressure.delta || ''}
             </span>
           </div>
@@ -117,8 +180,9 @@ const TelemetryPanel = ({ telemetry = {}, tempUnit = '°C' }) => {
         {/* 3. VISIBILITY */}
         <div className="telemetry-row-item">
           <div className="telemetry-item-left">
-            <div className="telemetry-icon-box visibility-box">
-              <LuEye className="telemetry-icon" />
+            <div className="telemetry-visual-wrap telemetry-icon-box visibility-box">
+              <span className="visual-aura-ring visibility-aura-ring" aria-hidden="true" />
+              <LuEye className="telemetry-icon visibility-icon" />
             </div>
             <div className="telemetry-text-block">
               <span className="telemetry-label">Visibility</span>
@@ -138,8 +202,9 @@ const TelemetryPanel = ({ telemetry = {}, tempUnit = '°C' }) => {
         {/* 4. DEW POINT */}
         <div className="telemetry-row-item">
           <div className="telemetry-item-left">
-            <div className="telemetry-icon-box dewpoint-box">
-              <LuDroplets className="telemetry-icon" />
+            <div className="telemetry-visual-wrap telemetry-icon-box dewpoint-box">
+              <span className="visual-aura-ring dewpoint-aura-ring" aria-hidden="true" />
+              <LuDroplets className="telemetry-icon dewpoint-icon" />
             </div>
             <div className="telemetry-text-block">
               <span className="telemetry-label">Dew Point</span>

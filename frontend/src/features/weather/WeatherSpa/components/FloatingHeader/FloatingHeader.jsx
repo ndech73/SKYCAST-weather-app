@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { 
-  LuMapPin, 
-  LuSearch, 
-  LuSun, 
-  LuMoon, 
-  LuSmartphone, 
-  LuMonitor,
+import {
+  LuMapPin,
+  LuSearch,
+  LuSun,
+  LuMoon,
   LuArrowUp,
   LuArrowDown
 } from 'react-icons/lu';
@@ -25,8 +23,6 @@ const FloatingHeader = ({
   onToggleUnit,
   onToggleMode,
   isNight = false,
-  viewportMode = 'auto', // 'auto', 'desktop', 'mobile'
-  onChangeViewportMode,
   onSearchCity
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -59,7 +55,10 @@ const FloatingHeader = ({
       <div className="floating-left-cluster">
         {/* Live Weather Status Label (Floating, no box) */}
         <div className="floating-condition-block">
-          <span className="live-telemetry-tag">Live Atmospheric Telemetry</span>
+          <span className="live-telemetry-tag">
+            <span className="live-beacon-dot" aria-hidden="true" />
+            Live Atmospheric Telemetry
+          </span>
           <h1 className="floating-condition-title">{weather.condition}</h1>
           <p className="floating-summary-text">{weather.summary}</p>
         </div>
@@ -77,36 +76,8 @@ const FloatingHeader = ({
             <span>{isNight ? 'Night / Storm' : 'Day / Clear'}</span>
           </button>
 
-          {/* Viewport Preview Toggle (Desktop Widescreen vs Mobile Flow) */}
-          <div className="viewport-toggle-group" title="Preview Viewport Strategy">
-            <button
-              className={`vp-btn ${viewportMode === 'auto' ? 'active' : ''}`}
-              onClick={() => onChangeViewportMode('auto')}
-              title="Responsive Viewport (Auto)"
-              aria-label="Auto Viewport"
-            >
-              Auto
-            </button>
-            <button
-              className={`vp-btn ${viewportMode === 'desktop' ? 'active' : ''}`}
-              onClick={() => onChangeViewportMode('desktop')}
-              title="Desktop Widescreen Viewport"
-              aria-label="Desktop Layout"
-            >
-              <LuMonitor size={14} />
-            </button>
-            <button
-              className={`vp-btn ${viewportMode === 'mobile' ? 'active' : ''}`}
-              onClick={() => onChangeViewportMode('mobile')}
-              title="Mobile Single-Hand Viewport"
-              aria-label="Mobile Layout"
-            >
-              <LuSmartphone size={14} />
-            </button>
-          </div>
-
           {/* Unit Toggle */}
-          <button 
+          <button
             className="pill-btn unit-pill"
             onClick={onToggleUnit}
             title="Toggle °C / °F"

@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authUtils } from "../../utils/auth.js";
+import DynamicBackground from "../../components/common/DynamicBackground/index.js";
+import { useWeather } from "../../context/weatherContext.jsx";
 import "./Intro.css";
 
 function Intro() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const { isNight, conditionGroup, weatherCondition } = useWeather();
 
   useEffect(() => {
     const checkAuthAndRedirect = () => {
@@ -53,11 +56,12 @@ function Intro() {
 
   return (
     <div className="intro-container">
-      {/* Animated background elements */}
-      <div className="floating-cloud"></div>
-      <div className="floating-cloud"></div>
-      <div className="floating-cloud"></div>
-      
+      <DynamicBackground
+        isNight={isNight}
+        conditionGroup={conditionGroup}
+        condition={weatherCondition}
+      />
+
       {/* Main content */}
       <img 
         src="/Copilot_20251115_114124.png"

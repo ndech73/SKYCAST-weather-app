@@ -1,3 +1,5 @@
+import { getLiveLocationDateTime } from '../../../utils/dateTime.js';
+
 /**
  * Executive Mock Weather Data & 24-Hour Hourly Progression
  * High-precision telemetry for Day/Clear and Night/Storm states
@@ -8,14 +10,18 @@ export const WEATHER_MODES = {
   NIGHT_STORM: 'NIGHT_STORM'
 };
 
+const nairobiNow = getLiveLocationDateTime(new Date(), 'Africa/Nairobi');
+const miamiNow = getLiveLocationDateTime(new Date(), 'America/New_York');
+
 export const MOCK_WEATHER_DATA = {
   [WEATHER_MODES.DAY_CLEAR]: {
     id: WEATHER_MODES.DAY_CLEAR,
     city: 'Nairobi',
     country: 'Kenya',
-    weekday: 'Sunday',
-    dateStr: 'Nov 8, 2026',
-    localTime: '11:26 AM',
+    timeZone: 'Africa/Nairobi',
+    weekday: nairobiNow.weekday,
+    dateStr: nairobiNow.dateStr,
+    localTime: nairobiNow.localTime,
     isNight: false,
     temperature: 25,
     feelsLike: 26,
@@ -108,9 +114,10 @@ export const MOCK_WEATHER_DATA = {
     id: WEATHER_MODES.NIGHT_STORM,
     city: 'Miami',
     country: 'United States',
-    weekday: 'Sunday',
-    dateStr: 'Nov 8, 2026',
-    localTime: '10:45 PM',
+    timeZone: 'America/New_York',
+    weekday: miamiNow.weekday,
+    dateStr: miamiNow.dateStr,
+    localTime: miamiNow.localTime,
     isNight: true,
     temperature: 21,
     feelsLike: 23,

@@ -29,15 +29,20 @@ const VerticalHeader = ({
     }
   };
 
+  const fallbackNow = new Date();
+  const fallbackTime = fallbackNow.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const fallbackWeekday = fallbackNow.toLocaleDateString('en-US', { weekday: 'long' });
+  const fallbackDateStr = fallbackNow.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
   return (
     <header className="vertical-spa-header" aria-label="SkyCast Header">
       {/* Top Bar: Left Time/Date vs Right Detected Location */}
       <div className="header-primary-row">
         {/* Top-Left / Center: Current Live Time, Weekday, and Date */}
         <div className="header-datetime-block">
-          <span className="live-clock-time">{weather.localTime || '10:54 AM'}</span>
+          <span className="live-clock-time">{weather.localTime || fallbackTime}</span>
           <span className="live-date-label">
-            {weather.weekday ? `${weather.weekday}, ` : ''}{weather.dateStr || 'November 8, 2026'}
+            {weather.weekday || fallbackWeekday}, {weather.dateStr || fallbackDateStr}
           </span>
         </div>
 

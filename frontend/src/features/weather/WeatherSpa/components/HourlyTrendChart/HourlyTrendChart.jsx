@@ -217,8 +217,11 @@ const HourlyTrendChart = ({ hourly = [], tempUnit = '°C' }) => {
             if (!isKeyInterval(pt.index)) return null;
             return (
               <g key={`marker-${pt.index}`} className="chart-node-group">
+                {pt.index === 0 && (
+                  <circle cx={pt.x} cy={pt.y} r="7" className="chart-now-halo" />
+                )}
                 {/* Node Dot on Curve */}
-                <circle cx={pt.x} cy={pt.y} r="4" className="chart-spline-node" />
+                <circle cx={pt.x} cy={pt.y} r={pt.index === 0 ? '4.8' : '4'} className="chart-spline-node" />
                 {/* Static Temp Label directly above */}
                 <text x={pt.x} y={pt.y - 12} textAnchor="middle" className="chart-node-text">
                   {pt.displayTemp}°

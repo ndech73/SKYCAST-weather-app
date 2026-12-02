@@ -1,36 +1,36 @@
 /* =====================================================
    EXECUTIVE WEATHER DASHBOARD DESIGN SYSTEM
-   Selective Glassmorphism, Distinct Desktop & Mobile Architectures
+   Unified Vertical Flow, Tightened Spacing & Glassmorphism
    ===================================================== */
 
 :root {
-  /* Day Glass Tokens (Requirement 6) */
-  --exec-glass-bg: rgba(255, 255, 255, 0.08);
-  --exec-glass-border: 1px solid rgba(255, 255, 255, 0.15);
-  --exec-glass-blur: blur(16px);
-  --exec-glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.22), inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
-  --exec-card-radius: 1.25rem; /* rounded-2xl */
+  /* Day Glass Tokens */
+  --exec-glass-bg: rgba(15, 23, 42, 0.36);
+  --exec-glass-border: 1px solid rgba(255, 255, 255, 0.18);
+  --exec-glass-blur: blur(18px);
+  --exec-glass-shadow: 0 12px 32px 0 rgba(2, 6, 23, 0.28), inset 0 1px 1px 0 rgba(255, 255, 255, 0.18);
+  --exec-card-radius: 1.25rem;
   --exec-text-primary: #ffffff;
-  --exec-text-secondary: rgba(255, 255, 255, 0.78);
+  --exec-text-secondary: rgba(255, 255, 255, 0.82);
   --exec-accent-cyan: #38bdf8;
 }
 
-/* Night / Dark Glass Tokens (Requirement 6) */
+/* Night / Dark Glass Tokens */
 .weather-spa-executive.theme-night-glass {
-  --exec-glass-bg: rgba(15, 23, 42, 0.55);
-  --exec-glass-border: 1px solid rgba(255, 255, 255, 0.15);
-  --exec-glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.38), inset 0 1px 1px 0 rgba(255, 255, 255, 0.14);
+  --exec-glass-bg: rgba(15, 23, 42, 0.6);
+  --exec-glass-border: 1px solid rgba(255, 255, 255, 0.16);
+  --exec-glass-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.42), inset 0 1px 1px 0 rgba(255, 255, 255, 0.14);
   --exec-text-primary: #f8fafc;
-  --exec-text-secondary: rgba(248, 250, 252, 0.75);
+  --exec-text-secondary: rgba(248, 250, 252, 0.78);
 }
 
-/* Base Shell */
+/* Base Shell — allows natural vertical scrolling across all viewports */
 .weather-spa-executive {
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
   background-color: #030712;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
   color: var(--exec-text-primary);
@@ -42,43 +42,61 @@
   position: relative;
   z-index: 10;
   width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.executive-scroll-shell::-webkit-scrollbar {
-  width: 6px;
-}
-
-.executive-scroll-shell::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.executive-scroll-shell::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-}
-
-/* Max Bounds Container */
+/* Max Bounds Container — tightened padding & gap for strong above-the-fold density */
 .executive-max-bounds {
   width: 100%;
-  max-width: 1380px;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 1.25rem 1.5rem 1.5rem;
+  padding: 0.85rem 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.85rem;
   box-sizing: border-box;
-  min-height: 100%;
-  justify-content: space-between;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* =====================================================
-   SELECTIVE GLASSMORPHISM CARDS (Strictly 3 containers)
+   UNIFIED VERTICAL DASHBOARD STACK
+   (Chart -> Vertical Unified Telemetry -> Lifestyle Mini-Cards)
+   ===================================================== */
+.dashboard-vertical-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.dashboard-section-block {
+  width: 100%;
+}
+
+/* Staggered Entrance Motion */
+.panel-enter {
+  animation: panel-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel-delay-1 { animation-delay: 0.04s; }
+.panel-delay-2 { animation-delay: 0.11s; }
+.panel-delay-3 { animation-delay: 0.18s; }
+
+@keyframes panel-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
+   SELECTIVE GLASSMORPHISM CARDS
    ===================================================== */
 .glass-panel {
   background: var(--exec-glass-bg);
@@ -89,164 +107,47 @@
   border-radius: var(--exec-card-radius);
   color: var(--exec-text-primary);
   box-sizing: border-box;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.3s ease,
-              background 0.4s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.26s ease,
+              border-color 0.26s ease,
+              background 0.35s ease;
 }
 
 .glass-panel:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.32), inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);
+  border-color: rgba(125, 211, 252, 0.34);
+  box-shadow: 0 14px 38px 0 rgba(0, 0, 0, 0.34), inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 /* =====================================================
-   DESKTOP ARCHITECTURE (>= 1024px)
-   Widescreen 100dvh fit & 2-column bento layout
-   ===================================================== */
-@media (min-width: 1024px) {
-  .weather-spa-executive:not(.force-mobile) .executive-scroll-shell {
-    overflow-y: hidden; /* Executive widescreen fits within 100vh */
-  }
-
-  .weather-spa-executive:not(.force-mobile) .executive-max-bounds {
-    height: 100%;
-    padding: 1rem 2rem 1.25rem;
-    gap: 0.85rem;
-  }
-
-  .weather-spa-executive:not(.force-mobile) .dashboard-content-split {
-    display: flex;
-    align-items: stretch;
-    gap: 1.5rem;
-    flex: 1;
-    min-height: 0;
-  }
-
-  /* Left/Center Hero Column (Wide) */
-  .weather-spa-executive:not(.force-mobile) .dashboard-hero-col {
-    flex: 1.65;
-    display: flex;
-    flex-direction: column;
-    gap: 0.95rem;
-    min-width: 0;
-  }
-
-  .weather-spa-executive:not(.force-mobile) .dashboard-hero-col > .hourly-chart-panel {
-    flex: 1.1;
-  }
-
-  .weather-spa-executive:not(.force-mobile) .dashboard-hero-col > .unified-lifestyle-panel {
-    flex: 1;
-  }
-
-  /* Right Column (Secondary Telemetry) */
-  .weather-spa-executive:not(.force-mobile) .dashboard-telemetry-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 320px;
-  }
-
-  .weather-spa-executive:not(.force-mobile) .dashboard-telemetry-col > .unified-telemetry-panel {
-    height: 100%;
-    justify-content: space-between;
-  }
-}
-
-/* =====================================================
-   MOBILE ARCHITECTURE (< 1024px or .force-mobile)
-   Vertical single-hand scrolling sequence:
-   Header -> 24h Graph -> 4-Metric Telemetry -> Lifestyle
+   RESPONSIVE SPACING (Tablet & Mobile)
    ===================================================== */
 @media (max-width: 1023px) {
   .executive-max-bounds {
-    padding: 0.85rem 0.85rem 2.5rem;
-    gap: 1.15rem;
-  }
-
-  .dashboard-content-split {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    width: 100%;
-  }
-
-  /* Unfold columns so children can be sequenced */
-  .dashboard-hero-col,
-  .dashboard-telemetry-col {
-    display: contents;
-  }
-
-  /* Sequence order on mobile (Requirement 1): */
-  /* 1. 24-Hour Trend Line Graph */
-  .dashboard-hero-col > .hourly-chart-panel {
-    order: 1;
-  }
-
-  /* 2. Unified 4-Metric Telemetry panel */
-  .dashboard-telemetry-col > .unified-telemetry-panel {
-    order: 2;
-  }
-
-  /* 3. Lifestyle Insights panel */
-  .dashboard-hero-col > .unified-lifestyle-panel {
-    order: 3;
+    padding: 0.85rem 1.1rem 2rem;
+    gap: 0.85rem;
   }
 }
 
-/* Forced Mobile Preview Mode */
-.force-mobile .executive-max-bounds {
-  max-width: 520px;
-  padding: 0.85rem 0.85rem 2.5rem;
-}
+@media (max-width: 640px) {
+  .executive-max-bounds {
+    padding: 0.75rem 0.8rem 2rem;
+    gap: 0.75rem;
+  }
 
-.force-mobile .dashboard-content-split {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.force-mobile .dashboard-hero-col,
-.force-mobile .dashboard-telemetry-col {
-  display: contents;
-}
-
-.force-mobile .dashboard-hero-col > .hourly-chart-panel { order: 1; }
-.force-mobile .dashboard-telemetry-col > .unified-telemetry-panel { order: 2; }
-.force-mobile .dashboard-hero-col > .unified-lifestyle-panel { order: 3; }
-
-/* Forced Desktop Preview Mode */
-.force-desktop .executive-max-bounds {
-  max-width: 1380px;
-}
-
-.force-desktop .dashboard-content-split {
-  display: flex;
-  align-items: stretch;
-  gap: 1.5rem;
-  flex: 1;
-}
-
-.force-desktop .dashboard-hero-col {
-  flex: 1.65;
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
-}
-
-.force-desktop .dashboard-telemetry-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  .dashboard-vertical-stack {
+    gap: 0.75rem;
+  }
 }
 
 /* Minimalist Executive Footer */
 .executive-footer-row {
   text-align: center;
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.55);
   letter-spacing: 0.4px;
-  padding-top: 0.25rem;
+  padding-top: 0.35rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* Floating Toast Pill */
@@ -273,4 +174,10 @@
 @keyframes toast-in {
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter {
+    animation: none !important;
+  }
 }

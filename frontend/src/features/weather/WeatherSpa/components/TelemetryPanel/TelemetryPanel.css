@@ -1,14 +1,14 @@
 /* =====================================================
    UNIFIED ATMOSPHERIC TELEMETRY PANEL
-   Enclosed in a single frosted-glass container (no box-fatigue)
+   Vertical column layout with enlarged animated indicators
    ===================================================== */
 
 .unified-telemetry-panel {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.25rem 1.4rem;
+  gap: 0.55rem;
+  padding: 0.95rem 1.2rem;
   box-sizing: border-box;
 }
 
@@ -17,130 +17,260 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.2rem;
+  gap: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .telemetry-title-row {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .telemetry-header-icon {
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   color: #38bdf8;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+  animation: compass-drift 10s ease-in-out infinite alternate;
+}
+
+@keyframes compass-drift {
+  0% { transform: rotate(-10deg); }
+  100% { transform: rotate(14deg); }
 }
 
 .telemetry-title-text {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 750;
   color: #ffffff;
   letter-spacing: -0.2px;
 }
 
 .telemetry-panel-badge {
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 0.2rem 0.55rem;
+  color: #e0f2fe;
+  padding: 0.24rem 0.65rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.45px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* Sections List (Divided rows inside the single card) */
+.badge-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  animation: dot-breathe 2s ease-in-out infinite;
+}
+
+@keyframes dot-breathe {
+  0%, 100% { transform: scale(0.85); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+/* Vertical Column List */
 .telemetry-sections-list {
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
 }
 
 .telemetry-row-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem;
-  padding: 0.85rem 0;
+  gap: 0.9rem;
+  padding: 0.6rem 0.55rem;
+  border-radius: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.22s ease, transform 0.22s ease;
+}
+
+.telemetry-row-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateX(3px);
 }
 
 .telemetry-row-item:last-child {
   border-bottom: none;
-  padding-bottom: 0.2rem;
 }
 
 .telemetry-item-left {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.95rem;
   flex: 1;
+  min-width: 0;
 }
 
-/* Icons & Visuals */
-.mini-moon-wrap {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-}
-
-.mini-moon-svg {
-  width: 100%;
-  height: 100%;
-}
-
-.telemetry-icon-box {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+/* =====================================================
+   ENLARGED ANIMATED TELEMETRY VISUALS (54px x 54px)
+   ===================================================== */
+.telemetry-visual-wrap {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.telemetry-row-item:hover .telemetry-visual-wrap {
+  transform: scale(1.06);
+}
+
+.telemetry-visual-svg {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.visual-aura-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 1. Moon Graphic */
+.moon-visual-wrap {
+  background: radial-gradient(circle at center, rgba(192, 132, 252, 0.2) 0%, rgba(15, 23, 42, 0.45) 75%);
+  border: 1px solid rgba(192, 132, 252, 0.32);
+}
+
+.moon-aura-ring {
+  border: 1px solid rgba(216, 180, 254, 0.35);
+  animation: aura-pulse 3.6s ease-in-out infinite;
+}
+
+.moon-svg {
+  animation: lunar-float 6s ease-in-out infinite alternate;
+}
+
+@keyframes lunar-float {
+  0% { transform: translateY(0) scale(0.98); }
+  100% { transform: translateY(-2px) scale(1.03); }
+}
+
+/* 2. Barometric Pressure Gauge */
+.pressure-visual-wrap {
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.45) 75%);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.gauge-active-arc {
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.7));
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge-needle-group {
+  transform-origin: 28px 28px;
+  transform: rotate(var(--needle-angle, 15deg));
+  animation: needle-tremor 4.2s ease-in-out infinite;
+}
+
+@keyframes needle-tremor {
+  0%, 100% { transform: rotate(calc(var(--needle-angle, 15deg) - 4deg)); }
+  50% { transform: rotate(calc(var(--needle-angle, 15deg) + 5deg)); }
+}
+
+.gauge-unit-label {
+  fill: rgba(186, 230, 253, 0.85);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* 3 & 4. Visibility & Dew Point Boxes */
+.telemetry-icon-box {
   border: 1px solid transparent;
 }
 
-.pressure-box {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.28);
-  color: #38bdf8;
-}
-
 .visibility-box {
-  background: rgba(52, 211, 153, 0.14);
-  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.36);
   color: #34d399;
 }
 
+.visibility-aura-ring {
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  animation: aura-pulse 3.2s ease-in-out infinite;
+}
+
+.visibility-icon {
+  animation: clarity-focus 4s ease-in-out infinite;
+}
+
+@keyframes clarity-focus {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.4)); }
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 9px rgba(52, 211, 153, 0.75)); }
+}
+
 .dewpoint-box {
-  background: rgba(96, 165, 250, 0.14);
-  border-color: rgba(96, 165, 250, 0.28);
+  background: rgba(96, 165, 250, 0.16);
+  border-color: rgba(96, 165, 250, 0.36);
   color: #60a5fa;
 }
 
+.dewpoint-aura-ring {
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  animation: aura-pulse 3.8s ease-in-out infinite;
+}
+
+.dewpoint-icon {
+  animation: dew-float 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes dew-float {
+  0% { transform: translateY(1.5px) scale(0.98); filter: drop-shadow(0 0 3px rgba(96, 165, 250, 0.4)); }
+  100% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 9px rgba(96, 165, 250, 0.75)); }
+}
+
+@keyframes aura-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
 .telemetry-icon {
-  font-size: 1.15rem;
+  font-size: 1.65rem;
+  position: relative;
+  z-index: 2;
 }
 
 /* Text Meta */
 .telemetry-text-block {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  line-height: 1.22;
+  min-width: 0;
 }
 
 .telemetry-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.64);
+  letter-spacing: 0.45px;
 }
 
 .telemetry-main-value {
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.2px;
@@ -155,91 +285,126 @@
 .telemetry-secondary-val {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.72);
   margin-left: 0.35rem;
 }
 
 .telemetry-sub-meta {
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.73rem;
+  color: rgba(255, 255, 255, 0.72);
   margin-top: 0.1rem;
 }
 
-/* Badges */
+/* Badges with Subtle Attention-Grabbing Glow */
 .telemetry-badge {
   font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.24rem 0.65rem;
+  padding: 0.28rem 0.7rem;
   border-radius: 9999px;
   border: 1px solid transparent;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
   white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.telemetry-row-item:hover .telemetry-badge {
+  transform: scale(1.04);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .moon-badge {
-  background: rgba(192, 132, 252, 0.18);
-  color: #e9d5ff;
-  border-color: rgba(192, 132, 252, 0.35);
+  background: rgba(192, 132, 252, 0.2);
+  color: #f3e8ff;
+  border-color: rgba(192, 132, 252, 0.4);
 }
 
 .trend-badge.rising {
-  background: rgba(52, 211, 153, 0.18);
+  background: rgba(52, 211, 153, 0.2);
   color: #6ee7b7;
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .trend-badge.falling {
-  background: rgba(248, 113, 113, 0.18);
+  background: rgba(248, 113, 113, 0.2);
   color: #fca5a5;
-  border-color: rgba(248, 113, 113, 0.35);
+  border-color: rgba(248, 113, 113, 0.4);
 }
 
 .trend-badge.steady {
-  background: rgba(56, 189, 248, 0.18);
+  background: rgba(56, 189, 248, 0.2);
   color: #7dd3fc;
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: rgba(56, 189, 248, 0.4);
 }
 
 .clarity-badge {
-  background: rgba(52, 211, 153, 0.18);
+  background: rgba(52, 211, 153, 0.2);
   color: #6ee7b7;
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .comfort-green {
-  background: rgba(52, 211, 153, 0.18);
+  background: rgba(52, 211, 153, 0.2);
   color: #6ee7b7;
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .comfort-amber {
-  background: rgba(245, 158, 11, 0.18);
+  background: rgba(245, 158, 11, 0.2);
   color: #fcd34d;
-  border-color: rgba(245, 158, 11, 0.35);
+  border-color: rgba(245, 158, 11, 0.4);
 }
 
 .comfort-red {
-  background: rgba(239, 68, 68, 0.18);
+  background: rgba(239, 68, 68, 0.2);
   color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: rgba(239, 68, 68, 0.4);
 }
 
 .comfort-cyan {
-  background: rgba(56, 189, 248, 0.18);
+  background: rgba(56, 189, 248, 0.2);
   color: #7dd3fc;
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: rgba(56, 189, 248, 0.4);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  .unified-telemetry-panel {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .telemetry-visual-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+
+  .telemetry-icon {
+    font-size: 1.45rem;
+  }
+
   .telemetry-row-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.45rem;
+    padding: 0.6rem 0.35rem;
   }
 
   .telemetry-item-right {
     align-self: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .telemetry-header-icon,
+  .badge-pulse-dot,
+  .moon-aura-ring,
+  .moon-svg,
+  .gauge-needle-group,
+  .visibility-aura-ring,
+  .visibility-icon,
+  .dewpoint-aura-ring,
+  .dewpoint-icon {
+    animation: none !important;
   }
 }
