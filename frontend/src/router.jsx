@@ -30,7 +30,7 @@ const MobileDashboard = () => {
   );
 };
 
-import GlobePage from './features/auth/globe/GlobePage.jsx';
+import GlobePage from './features/globe/GlobePage.jsx';
 
 import FloatingNav from './components/common/FloatingNav/FloatingNav.jsx';
 
