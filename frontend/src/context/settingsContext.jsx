@@ -4,7 +4,6 @@ const SettingsContext = createContext(null);
 
 const defaultSettings = {
   units: 'metric',
-  theme: 'auto',
   notifications: true,
   locationAccess: true,
   dataSharing: false,
@@ -49,37 +48,6 @@ export const SettingsProvider = ({ children }) => {
     
     setIsInitialized(true);
   }, []);
-
-  // Apply theme to document
-  const applyTheme = useCallback((theme) => {
-    let effectiveTheme = theme;
-    
-    if (theme === 'auto') {
-      effectiveTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    
-    document.documentElement.dataset.theme = effectiveTheme;
-    document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add(effectiveTheme);
-  }, []);
-
-  // Apply theme whenever it changes
-  useEffect(() => {
-    if (isInitialized) {
-      applyTheme(settings.theme);
-    }
-  }, [settings.theme, isInitialized, applyTheme]);
-
-  // Listen for system theme changes when in auto mode
-  useEffect(() => {
-    if (settings.theme !== 'auto') return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => applyTheme('auto');
-    
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [settings.theme, applyTheme]);
 
   // Save settings to localStorage whenever they change
   useEffect(() => {
@@ -182,7 +150,6 @@ export const SettingsProvider = ({ children }) => {
     getSpeedUnit,
     formatTime,
     // Convenience accessors
-    theme: settings.theme,
     units: settings.units,
     isMetric: settings.units === 'metric'
   };

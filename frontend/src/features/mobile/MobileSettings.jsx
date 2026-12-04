@@ -40,9 +40,6 @@ const MobileSettings = () => {
     weatherAlerts: true,
     dailyForecast: false,
     
-    // Appearance
-    darkMode: false,
-    autoTheme: true,
     
     // Units
     celsius: true,
@@ -85,8 +82,6 @@ const MobileSettings = () => {
       setProfileImage(savedImage);
     }
 
-    // Apply theme
-    applyTheme(settings.darkMode);
 
     // Sync permission status
     if ('Notification' in window) {
@@ -119,20 +114,6 @@ const MobileSettings = () => {
     // Save to localStorage
     localStorage.setItem('appSettings', JSON.stringify(newSettings));
 
-    // Apply theme if dark mode changed
-    if (setting === 'darkMode') {
-      applyTheme(newSettings.darkMode);
-    }
-  };
-
-  const applyTheme = (isDark) => {
-    if (isDark) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.body.style.background = 'transparent';
-    } else {
-      document.documentElement.setAttribute('data-theme', 'light');
-      document.body.style.background = 'transparent';
-    }
   };
 
   const handleLanguageChange = (e) => {
@@ -386,53 +367,6 @@ const MobileSettings = () => {
             <button className="mobile-profile-edit" aria-label="Edit profile">
               <IoChevronForwardOutline />
             </button>
-          </div>
-        </div>
-
-        {/* Appearance */}
-        <div className="mobile-settings-section">
-          <h3 className="mobile-settings-section-title">Appearance</h3>
-          
-          <div className="mobile-setting-item">
-            <div className="mobile-setting-info">
-              <div className="mobile-setting-label">
-                <IoMoonOutline style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
-                Dark Mode
-              </div>
-              <div className="mobile-setting-description">
-                Use dark theme
-              </div>
-            </div>
-            <label className="mobile-toggle">
-              <input
-                type="checkbox"
-                className="mobile-toggle-input"
-                checked={settings.darkMode}
-                onChange={() => handleToggle('darkMode')}
-              />
-              <span className="mobile-toggle-slider"></span>
-            </label>
-          </div>
-
-          <div className="mobile-setting-item">
-            <div className="mobile-setting-info">
-              <div className="mobile-setting-label">
-                <IoSunnyOutline style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
-                Auto Theme
-              </div>
-              <div className="mobile-setting-description">
-                Match system theme
-              </div>
-            </div>
-            <label className="mobile-toggle">
-              <input
-                type="checkbox"
-                className="mobile-toggle-input"
-                checked={settings.autoTheme}
-                onChange={() => handleToggle('autoTheme')}
-              />
-              <span className="mobile-toggle-slider"></span>
-            </label>
           </div>
         </div>
 

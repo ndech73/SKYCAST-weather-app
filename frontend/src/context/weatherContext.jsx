@@ -47,6 +47,15 @@ export const WeatherProvider = ({ children }) => {
   const [timeZone, setTimeZone] = useState(initial.timeZone);
   const [isNight, setIsNight] = useState(initial.isNight);
 
+  // Day = light look, night = dark look
+  useEffect(() => {
+    const look = isNight ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.dataset.theme = look;
+    root.classList.remove('light', 'dark');
+    root.classList.add(look);
+  }, [isNight]);
+
   // Refresh time-of-day automatically on mount/focus if no explicit weather override is active
   useEffect(() => {
     const syncClockOnFocus = () => {

@@ -1,0 +1,90 @@
+.globe-page {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  background: #274a82;
+  color: #fff;
+}
+
+.globe-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 34, 42, 0.92);
+  color: #22d3ee;
+  cursor: pointer;
+}
+
+.globe-back,
+.globe-tools {
+  position: absolute;
+  top: 16px;
+  z-index: 2;
+}
+
+.globe-back { left: 16px; }
+
+.globe-tools {
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.globe-search {
+  position: absolute;
+  top: 74px;
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.globe-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #1e222a;
+  color: #fff;
+  font-size: 16px;
+}
+
+.globe-search button {
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #0284c7;
+  color: #fff;
+}
+
+.globe-card {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 70px;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.88);
+  text-align: center;
+  z-index: 2;
+}
+
+.globe-card h2,
+.globe-card p {
+  margin: 2px 0;
+  color: #fff;
+}
+
+.globe-card h2 { font-size: 1.1rem; }
+.globe-card .globe-temp { font-size: 2rem; font-weight: 800; }
+.globe-card .globe-desc { text-transform: capitalize; }

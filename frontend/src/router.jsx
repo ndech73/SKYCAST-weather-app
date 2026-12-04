@@ -30,6 +30,8 @@ const MobileDashboard = () => {
   );
 };
 
+import GlobePage from './features/auth/globe/GlobePage.jsx';
+
 function AppRouter() {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -71,6 +73,8 @@ function AppRouter() {
           } 
         />
         
+        <Route path="/globe" element={<ProtectedRoute><GlobePage /></ProtectedRoute>} />
+
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
