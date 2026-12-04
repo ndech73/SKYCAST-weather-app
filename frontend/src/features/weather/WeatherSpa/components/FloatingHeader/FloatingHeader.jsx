@@ -9,6 +9,7 @@ import {
 } from 'react-icons/lu';
 import { IoCloseOutline } from 'react-icons/io5';
 import './FloatingHeader.css';
+import NotificationBell from '../../../../../components/common/NotificationBell/NotificationBell.jsx';
 
 /**
  * FloatingHeader
@@ -85,6 +86,8 @@ const FloatingHeader = ({
           >
             {tempUnit}
           </button>
+
+          <NotificationBell city={weather.city} />
 
           {/* City Search Trigger */}
           <button

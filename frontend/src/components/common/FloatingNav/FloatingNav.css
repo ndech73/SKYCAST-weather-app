@@ -1,0 +1,36 @@
+.floating-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.floating-nav a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.floating-nav a.active {
+  background: #0284c7;
+}
+
+/* Keep page content and map credit clear of the navbar */
+.executive-footer-row { padding-bottom: 90px; }
+.globe-page .maplibregl-ctrl-bottom-right { bottom: 76px; }
+.globe-page .globe-card { bottom: 145px; }

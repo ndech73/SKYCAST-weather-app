@@ -1,4 +1,3 @@
-/* features/weather/components/WeatherCard/WeatherCard.css */
 .weather-card {
   background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
   border-radius: 20px;
@@ -86,23 +85,22 @@
   font-size: 1rem;
 }
 
-/* Responsive */
 @media (max-width: 480px) {
   .weather-card {
     padding: 1.5rem;
     margin: 0 1rem;
   }
-  
+
   .weather-main {
     flex-direction: column;
     text-align: center;
   }
-  
+
   .weather-details {
     grid-template-columns: 1fr;
     gap: 0.8rem;
   }
-  
+
   .temperature {
     font-size: 2.5rem;
   }

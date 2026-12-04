@@ -32,6 +32,8 @@ const MobileDashboard = () => {
 
 import GlobePage from './features/auth/globe/GlobePage.jsx';
 
+import FloatingNav from './components/common/FloatingNav/FloatingNav.jsx';
+
 function AppRouter() {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -59,7 +61,7 @@ function AppRouter() {
           path="/home" 
           element={
             <ProtectedRoute>
-              <WeatherSpa />
+              <><WeatherSpa /><FloatingNav /></>
             </ProtectedRoute>
           } 
         />
@@ -73,7 +75,7 @@ function AppRouter() {
           } 
         />
         
-        <Route path="/globe" element={<ProtectedRoute><GlobePage /></ProtectedRoute>} />
+        <Route path="/globe" element={<ProtectedRoute><><GlobePage /><FloatingNav /></></ProtectedRoute>} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
