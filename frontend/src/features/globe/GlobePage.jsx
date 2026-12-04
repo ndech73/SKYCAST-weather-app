@@ -13,17 +13,44 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
 const STYLE = {
   version: 8,
   projection: { type: 'globe' },
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {
-    satellite: {
-      type: 'raster',
-      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],
-      tileSize: 256,
-      maxzoom: 14,
-      attribution:
-        '<a href="https://cloudless.eox.at">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)'
-    }
+    world: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }
   },
-  layers: [{ id: 'satellite', type: 'raster', source: 'satellite' }]
+  layers: [
+    // land
+    { id: 'land', type: 'background', paint: { 'background-color': '#2b2b2b' } },
+    // oceans and lakes
+    {
+      id: 'water', type: 'fill', source: 'world', 'source-layer': 'water',
+      paint: { 'fill-color': '#000000' }
+    },
+    // country borders, only when zoomed in
+    {
+      id: 'borders', type: 'line', source: 'world', 'source-layer': 'boundary',
+      minzoom: 3, filter: ['==', ['get', 'admin_level'], 2],
+      paint: { 'line-color': '#555555', 'line-width': 0.8 }
+    },
+    // main roads, only when zoomed in
+    {
+      id: 'roads', type: 'line', source: 'world', 'source-layer': 'transportation',
+      minzoom: 6,
+      filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
+      paint: { 'line-color': '#4a4a4a', 'line-width': 1 }
+    },
+    // city and country names, only when zoomed in
+    {
+      id: 'places', type: 'symbol', source: 'world', 'source-layer': 'place',
+      minzoom: 3,
+      filter: ['match', ['get', 'class'], ['country', 'city', 'town'], true, false],
+      layout: {
+        'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']],
+        'text-font': ['Noto Sans Regular'],
+        'text-size': 12
+      },
+      paint: { 'text-color': '#cccccc', 'text-halo-color': '#000000', 'text-halo-width': 1 }
+    }
+  ]
 };
 
 // offset = seconds away from UTC, sent by the weather service
@@ -56,7 +83,7 @@ const GlobePage = () => {
 
     const requestId = ++requestRef.current;
     markerRef.current?.remove();
-    markerRef.current = new maplibregl.Marker({ color: '#22d3ee' })
+    markerRef.current = new maplibregl.Marker({ color: '#8b8cf8', scale: 0.6 })
       .setLngLat([lon, lat])
       .addTo(map);
     setPlace(null);
