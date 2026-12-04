@@ -1,15 +1,16 @@
-/* =====================================================
-   UNIFIED LIFESTYLE INSIGHTS PANEL
-   Highlighted Daily Guidance & Activity Mini-Cards
-   ===================================================== */
-
 .unified-lifestyle-panel {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.95rem 1.2rem;
+  gap: 1.5rem;
+  padding: 1.5rem;
   box-sizing: border-box;
+}
+
+.unified-lifestyle-panel h2,
+.unified-lifestyle-panel h3,
+.unified-lifestyle-panel p {
+  margin: 0;
 }
 
 /* Header */
@@ -17,52 +18,39 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.lifestyle-title-row {
+.lifestyle-title-row,
+.lifestyle-panel-badge,
+.wear-chip {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .lifestyle-header-icon {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   color: #fbbf24;
-  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
-  animation: sparkle-pulse 3.4s ease-in-out infinite;
-}
-
-@keyframes sparkle-pulse {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(1.12) rotate(8deg); }
 }
 
 .lifestyle-title-text {
-  margin: 0;
-  font-size: 0.96rem;
-  font-weight: 750;
-  color: #ffffff;
-  letter-spacing: -0.2px;
+  font-size: 1.1rem;
+  color: #fff;
 }
 
 .lifestyle-panel-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #fef3c7;
-  padding: 0.24rem 0.65rem;
-  border-radius: 9999px;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.32);
   text-transform: uppercase;
-  letter-spacing: 0.45px;
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: #fef3c7;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  background: rgba(251, 191, 36, 0.12);
 }
 
 .guidance-live-dot {
@@ -70,361 +58,225 @@
   height: 6px;
   border-radius: 50%;
   background: #fbbf24;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
-  animation: guidance-dot-pulse 2.2s ease-in-out infinite;
 }
 
-@keyframes guidance-dot-pulse {
-  0%, 100% { transform: scale(0.85); opacity: 0.7; }
-  50% { transform: scale(1.25); opacity: 1; }
-}
-
-/* Sub-sections */
-.lifestyle-sub-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.sub-section-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.sub-section-title {
-  font-size: 0.74rem;
-  font-weight: 750;
-  text-transform: uppercase;
-  color: #38bdf8;
-  letter-spacing: 0.55px;
-}
-
-.sub-section-hint {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.58);
-}
-
+/* Weather context */
 .wear-tags-row {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 0.38rem;
+  gap: 0.6rem;
 }
 
 .wear-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.69rem;
-  font-weight: 650;
+  font-size: 0.82rem;
   color: #e0f2fe;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
   background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* =====================================================
-   HIGHLIGHTED PRIMARY OUTFIT ADVICE MINI-CARD
-   ===================================================== */
-.guidance-hero-minicard {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 0.75rem;
-  padding: 0.75rem 0.95rem;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.52) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: transform 0.22s ease, border-color 0.22s ease;
-}
-
-.guidance-hero-minicard:hover {
-  transform: translateY(-1px);
-  border-color: rgba(125, 211, 252, 0.5);
-}
-
-.guidance-hero-accent {
-  width: 3px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #38bdf8, #fbbf24);
-  flex-shrink: 0;
-}
-
-.guidance-hero-body {
+/* Sections */
+.lifestyle-sub-section {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.85rem;
 }
 
-.guidance-kicker {
-  font-size: 0.64rem;
-  font-weight: 750;
+.activities-section {
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sub-section-title {
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.unified-lifestyle-panel .sub-section-hint {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Main recommendation */
+.guidance-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 16px;
+  border-left: 4px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(12px);
+}
+
+.guidance-kicker,
+.clothing-category {
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.65px;
-  color: #7dd3fc;
+  letter-spacing: 0.5px;
+  color: #bae6fd;
 }
 
 .wear-headline-text {
-  margin: 0;
-  font-size: 0.98rem;
+  font-size: 1.3rem;
   font-weight: 750;
-  color: #ffffff;
-  line-height: 1.3;
-  letter-spacing: -0.2px;
+  line-height: 1.35;
+  color: #fff;
 }
 
 .wear-advice-text {
-  margin: 0;
-  font-size: 0.78rem;
-  color: rgba(241, 245, 249, 0.8);
-  line-height: 1.38;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
 }
 
-/* =====================================================
-   DISTINCT CLOTHING & GEAR MINI-CARDS
-   ===================================================== */
-.clothing-items-strip {
+/* Cards */
+.clothing-items-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
+  grid-auto-rows: 1fr;
+  gap: 0.75rem;
+}
+
+.activities-suitability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.75rem;
+}
+
+.clothing-mini-card,
+.activity-mini-card {
+  min-width: 0;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.clothing-mini-card:hover,
+.activity-mini-card:hover {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .clothing-mini-card {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.72rem;
-  border-radius: 13px;
-  background: rgba(15, 23, 42, 0.44);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
-}
-
-.clothing-mini-card:hover {
-  background: rgba(30, 41, 59, 0.62);
-  border-color: rgba(56, 189, 248, 0.42);
-  transform: translateY(-2px);
+  gap: 0.7rem;
+  padding: 0.85rem;
 }
 
 .clothing-icon-wrapper {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.34);
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.22s ease;
-}
-
-.clothing-mini-card:hover .clothing-icon-wrapper {
-  transform: scale(1.08);
 }
 
 .vector-icon {
-  font-size: 1.1rem;
-  color: #38bdf8;
+  font-size: 1.35rem;
+  color: #7dd3fc;
 }
 
 .clothing-meta {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  gap: 0.2rem;
   min-width: 0;
 }
 
-.clothing-category {
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.54);
-  letter-spacing: 0.35px;
-}
-
 .clothing-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #fff;
 }
 
-/* Inner Divider */
-.lifestyle-inner-divider {
-  width: 100%;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* =====================================================
-   DISTINCT OUTDOOR ACTIVITY MINI-CARDS
-   ===================================================== */
-.activities-suitability-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
+/* Activities */
 .activity-mini-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.55rem;
-  padding: 0.72rem 0.82rem;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  --status: #cbd5e1;
 }
 
-.activity-mini-card:hover {
-  background: rgba(30, 41, 59, 0.64);
-  transform: translateY(-2px);
-}
-
-.status-success-card:hover { border-color: rgba(52, 211, 153, 0.48); }
-.status-warning-card:hover { border-color: rgba(245, 158, 11, 0.48); }
-.status-danger-card:hover { border-color: rgba(239, 68, 68, 0.48); }
+.activity-mini-card.status-success { --status: #6ee7b7; }
+.activity-mini-card.status-warning { --status: #fcd34d; }
+.activity-mini-card.status-danger { --status: #fca5a5; }
 
 .activity-mini-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.activity-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--status);
+}
+
+.activity-name-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.activity-result {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.activity-icon-bubble {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(52, 211, 153, 0.16);
-  border: 1px solid rgba(52, 211, 153, 0.34);
-  color: #34d399;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.22s ease;
-}
-
-.status-danger-card .activity-icon-bubble {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(239, 68, 68, 0.34);
-  color: #f87171;
-}
-
-.status-warning-card .activity-icon-bubble {
-  background: rgba(245, 158, 11, 0.16);
-  border-color: rgba(245, 158, 11, 0.34);
-  color: #fbbf24;
-}
-
-.activity-mini-card:hover .activity-icon-bubble {
-  transform: scale(1.08);
-}
-
-.activity-mini-badges {
-  display: flex;
-  align-items: center;
-  gap: 0.42rem;
-}
-
-.activity-status-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  line-height: 1.2;
-}
-
-.status-success {
-  background: rgba(52, 211, 153, 0.2);
-  color: #6ee7b7;
-  border-color: rgba(52, 211, 153, 0.38);
-}
-
-.status-warning {
-  background: rgba(245, 158, 11, 0.2);
-  color: #fcd34d;
-  border-color: rgba(245, 158, 11, 0.38);
-}
-
-.status-danger {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.38);
-}
-
-.status-neutral {
-  background: rgba(148, 163, 184, 0.2);
-  color: #cbd5e1;
-  border-color: rgba(148, 163, 184, 0.38);
-}
-
 .activity-score-val {
-  font-size: 0.76rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  color: #ffffff;
+  color: #fff;
 }
 
 .score-den {
-  font-size: 0.62rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
 }
 
-.activity-text-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-  line-height: 1.3;
-}
-
-.activity-name-label {
-  font-size: 0.84rem;
-  font-weight: 750;
-  color: #ffffff;
+.activity-status-badge {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--status);
 }
 
 .activity-note-text {
-  font-size: 0.72rem;
-  color: rgba(241, 245, 249, 0.76);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
 }
 
-/* =====================================================
-   RESPONSIVE BREAKPOINTS
-   ===================================================== */
+/* Tablet */
 @media (max-width: 1023px) {
-  .clothing-items-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+  .clothing-items-grid,
   .activities-suitability-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Phone */
 @media (max-width: 600px) {
   .unified-lifestyle-panel {
-    padding: 0.85rem 0.95rem;
+    padding: 1rem;
   }
 
-  .clothing-items-strip,
+  .clothing-items-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
   .activities-suitability-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lifestyle-header-icon,
-  .guidance-live-dot {
-    animation: none !important;
+    grid-auto-rows: auto;
   }
 }

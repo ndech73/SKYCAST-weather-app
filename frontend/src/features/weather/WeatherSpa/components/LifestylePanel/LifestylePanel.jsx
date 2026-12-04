@@ -14,31 +14,23 @@ import {
 } from 'react-icons/lu';
 import './LifestylePanel.css';
 
-/**
- * Minimalist Vector Icon Resolver
- */
+const ICONS = {
+  LuShirt, LuGlasses, LuUmbrella, LuFootprints, LuWind, LuSun, LuBike, LuMoonStar
+};
+
 const renderIcon = (iconName) => {
-  switch (iconName) {
-    case 'LuShirt': return <LuShirt className="vector-icon" />;
-    case 'LuGlasses': return <LuGlasses className="vector-icon" />;
-    case 'LuUmbrella': return <LuUmbrella className="vector-icon" />;
-    case 'LuFootprints': return <LuFootprints className="vector-icon" />;
-    case 'LuWind': return <LuWind className="vector-icon" />;
-    case 'LuSun': return <LuSun className="vector-icon" />;
-    case 'LuBike': return <LuBike className="vector-icon" />;
-    case 'LuMoonStar': return <LuMoonStar className="vector-icon" />;
-    default: return <LuShirt className="vector-icon" />;
-  }
+  const Icon = ICONS[iconName] || LuShirt;
+  return <Icon className="vector-icon" />;
 };
 
 const renderCueIcon = (tag = '') => {
   const t = tag.toLowerCase();
-  if (t.includes('precip') || t.includes('rain')) return <LuCloudRain size={12} />;
-  if (t.includes('breeze') || t.includes('gust') || t.includes('wind')) return <LuWind size={12} />;
-  return <LuThermometer size={12} />;
+  if (t.includes('precip') || t.includes('rain')) return <LuCloudRain size={14} />;
+  if (t.includes('breeze') || t.includes('gust') || t.includes('wind')) return <LuWind size={14} />;
+  return <LuThermometer size={14} />;
 };
 
-const getStatusBadgeClass = (status = '') => {
+const getStatusClass = (status = '') => {
   const s = status.toLowerCase();
   if (s.includes('ideal') || s.includes('optimal') || s.includes('exceptional')) return 'status-success';
   if (s.includes('caution') || s.includes('moderate') || s.includes('chilly') || s.includes('good')) return 'status-warning';
@@ -46,21 +38,19 @@ const getStatusBadgeClass = (status = '') => {
   return 'status-neutral';
 };
 
-/**
- * LifestylePanel
- * Unified Lifestyle Insights panel enclosed in a frosted-glass container,
- * highlighting key guidance items in distinct mini-cards:
- * - Daily Outfit Guidance Highlight Mini-Card (with cue chips)
- * - Clothing & Gear Mini-Cards
- * - Outdoor Activity Tip Mini-Cards
- */
+const getActivityIcon = (id) => {
+  if (id === 'running') return <LuFootprints size={20} />;
+  if (id === 'cycling') return <LuBike size={20} />;
+  return <LuMoonStar size={20} />;
+};
+
 const LifestylePanel = ({ lifestyle = {} }) => {
   const { whatToWear = {}, activities = [] } = lifestyle;
 
   return (
     <article className="glass-panel unified-lifestyle-panel" aria-label="Lifestyle Insights">
-      {/* Panel Header */}
-      <div className="lifestyle-panel-header">
+      {/* 1. Header */}
+      <header className="lifestyle-panel-header">
         <div className="lifestyle-title-row">
           <LuSparkles className="lifestyle-header-icon" />
           <h2 className="lifestyle-title-text">Lifestyle & Outdoor Insights</h2>
@@ -69,39 +59,36 @@ const LifestylePanel = ({ lifestyle = {} }) => {
           <span className="guidance-live-dot" aria-hidden="true" />
           Daily Guidance
         </span>
+      </header>
+
+      {/* 2. Weather context */}
+      <div className="wear-tags-row">
+        {(whatToWear.tags || []).map((tag, idx) => (
+          <span key={idx} className="wear-chip">
+            {renderCueIcon(tag)}
+            <span>{tag}</span>
+          </span>
+        ))}
       </div>
 
-      {/* SUB-SECTION 1: WHAT TO WEAR (Highlighted Mini-Card + Gear Mini-Cards) */}
-      <div className="lifestyle-sub-section wear-section">
-        <div className="sub-section-title-row">
-          <span className="sub-section-title">What to Wear</span>
-          <div className="wear-tags-row">
-            {(whatToWear.tags || []).map((tag, idx) => (
-              <span key={idx} className="wear-chip">
-                {renderCueIcon(tag)}
-                <span>{tag}</span>
-              </span>
-            ))}
-          </div>
+      {/* 3 and 4. What to wear */}
+      <section className="lifestyle-sub-section">
+        <h3 className="sub-section-title">What to Wear</h3>
+
+        <div className="guidance-hero">
+          <span className="guidance-kicker">Recommended outfit</span>
+          <p className="wear-headline-text">
+            {whatToWear.headline || 'Light layered clothing recommended'}
+          </p>
+          <p className="wear-advice-text">
+            {whatToWear.advice || 'Optimal conditions for everyday casual apparel.'}
+          </p>
         </div>
 
-        {/* Highlighted Primary Outfit Advice Mini-Card */}
-        <div className="guidance-hero-minicard">
-          <div className="guidance-hero-accent" aria-hidden="true" />
-          <div className="guidance-hero-body">
-            <span className="guidance-kicker">Recommended Ensemble</span>
-            <h3 className="wear-headline-text">{whatToWear.headline || 'Light layered clothing recommended'}</h3>
-            <p className="wear-advice-text">{whatToWear.advice || 'Optimal conditions for everyday casual apparel.'}</p>
-          </div>
-        </div>
-
-        {/* Distinct Gear Mini-Cards Grid */}
-        <div className="clothing-items-strip">
+        <div className="clothing-items-grid">
           {(whatToWear.items || []).map((item, idx) => (
             <div key={idx} className="clothing-mini-card">
-              <div className="clothing-icon-wrapper">
-                {renderIcon(item.icon)}
-              </div>
+              <div className="clothing-icon-wrapper">{renderIcon(item.icon)}</div>
               <div className="clothing-meta">
                 <span className="clothing-category">{item.category}</span>
                 <span className="clothing-label">{item.label}</span>
@@ -109,46 +96,38 @@ const LifestylePanel = ({ lifestyle = {} }) => {
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* DIVIDER */}
-      <div className="lifestyle-inner-divider" />
-
-      {/* SUB-SECTION 2: OUTDOOR ACTIVITIES (Distinct Activity Tip Mini-Cards) */}
-      <div className="lifestyle-sub-section activities-section">
-        <div className="sub-section-title-row">
-          <span className="sub-section-title">Outdoor Activities Suitability</span>
-          <span className="sub-section-hint">Based on cloud & wind risks</span>
+      {/* 5. Activities */}
+      <section className="lifestyle-sub-section activities-section">
+        <div>
+          <h3 className="sub-section-title">Outdoor Activities Suitability</h3>
+          <p className="sub-section-hint">Recommendations are based on cloud and wind conditions.</p>
         </div>
 
-        {/* Activity Mini-Cards Grid */}
         <div className="activities-suitability-grid">
           {activities.map((act) => {
-            const statusClass = getStatusBadgeClass(act.status);
+            const statusClass = getStatusClass(act.status);
             return (
-              <div key={act.id} className={`activity-mini-card ${statusClass}-card`}>
+              <div key={act.id} className={`activity-mini-card ${statusClass}`}>
                 <div className="activity-mini-top">
-                  <div className="activity-icon-bubble">
-                    {act.id === 'running' ? <LuFootprints size={18} /> : act.id === 'cycling' ? <LuBike size={18} /> : <LuMoonStar size={18} />}
-                  </div>
-                  <div className="activity-mini-badges">
-                    <span className={`activity-status-badge ${statusClass}`}>
-                      {act.status}
-                    </span>
-                    {act.score > 0 && (
-                      <span className="activity-score-val">{act.score}<span className="score-den">/100</span></span>
-                    )}
-                  </div>
-                </div>
-                <div className="activity-text-group">
+                  <span className="activity-icon">{getActivityIcon(act.id)}</span>
                   <span className="activity-name-label">{act.name}</span>
-                  <span className="activity-note-text">{act.note}</span>
                 </div>
+                <div className="activity-result">
+                  {act.score > 0 && (
+                    <span className="activity-score-val">
+                      {act.score}<span className="score-den">/100</span>
+                    </span>
+                  )}
+                  <span className="activity-status-badge">{act.status}</span>
+                </div>
+                <p className="activity-note-text">{act.note}</p>
               </div>
             );
           })}
         </div>
-      </div>
+      </section>
     </article>
   );
 };
