@@ -18,6 +18,7 @@ export default function Register() {
   });
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPasswordRequirements, setShowPasswordRequirements] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -88,6 +89,11 @@ export default function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage("");
+
+    if (!termsAccepted) {
+      setMessage("Please agree to the Terms and Conditions to create an account.");
+      return;
+    }
 
     const validationErrors = validateInputs(formData);
     if (validationErrors.length > 0) {
@@ -167,6 +173,34 @@ export default function Register() {
               <input type={showConfirmPassword ? "text" : "password"} name="confirmPassword" placeholder="Confirm Password *" value={formData.confirmPassword} onChange={handleChange} className="register-input password-input" required minLength="8" maxLength="100" autoComplete="new-password" />
               <button type="button" className="password-toggle-btn" onClick={toggleConfirmPasswordVisibility} tabIndex={-1} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>{showConfirmPassword ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}</button>
             </div>
+          </div>
+
+          <div className="register-terms">
+            <details className="register-terms-details">
+              <summary>Terms and Conditions</summary>
+              <div className="register-terms-copy">
+                <p>SkyCast provides weather information and forecasts for general use. Weather data can be delayed or inaccurate, so do not rely on it for emergencies or safety-critical decisions.</p>
+                <p>You are responsible for keeping your account credentials secure and using the service lawfully. Do not misuse, disrupt, or attempt unauthorized access to SkyCast.</p>
+                <p>The service is provided as available and may change or be temporarily unavailable. For questions, contact <a href="mailto:danielkamau.dev@gmail.com">danielkamau.dev@gmail.com</a>.</p>
+              </div>
+            </details>
+            <label className="terms-consent">
+              <input
+                type="checkbox"
+                name="termsAccepted"
+                checked={termsAccepted}
+                required
+                onInvalid={(event) => {
+                  event.preventDefault();
+                  setMessage("Please agree to the Terms and Conditions to create an account.");
+                }}
+                onChange={(event) => {
+                  setTermsAccepted(event.target.checked);
+                  if (message) setMessage("");
+                }}
+              />
+              <span>I have read and agree to the Terms and Conditions.</span>
+            </label>
           </div>
 
           <button type="submit" className="register-btn" disabled={loading}>{loading ? "Creating Account..." : "Create Account"}</button>

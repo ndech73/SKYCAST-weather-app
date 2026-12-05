@@ -5,11 +5,11 @@ import { Login, Register } from './features/auth/index.js';
 import PasswordReset from './features/auth/PasswordReset/PasswordReset.jsx';
 import { WeatherHome as Home, WeatherSpa } from './features/weather/index.js';
 import { Dashboard } from './features/dashboard/index.js';
+import { AppInfoPage } from './features/settings/index.js';
 import { ProtectedRoute } from './components/common/ProtectedRoute/index.js';
 import { MobileLayout } from './components/layout/MobileLayout/index.js';
 import { 
   MobileWeatherHome, 
-  MobileSettings, 
   MobileFavorites, 
   MobileHistory, 
   MobileRadar 
@@ -23,7 +23,7 @@ const MobileDashboard = () => {
   return (
     <MobileLayout>
       {page === 'overview' && <MobileWeatherHome />}
-      {page === 'settings' && <MobileSettings />}
+      {page === 'settings' && <AppInfoPage />}
       {page === 'favorites' && <MobileFavorites />}
       {page === 'history' && <MobileHistory />}
       {page === 'radar' && <MobileRadar />}
@@ -76,6 +76,15 @@ function AppRouter() {
               {isMobile ? <MobileDashboard /> : <Dashboard />}
             </ProtectedRoute>
           } 
+        />
+
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <><AppInfoPage /><FloatingNav /></>
+            </ProtectedRoute>
+          }
         />
         
         <Route path="/globe" element={<ProtectedRoute><><GlobePage /><FloatingNav /></></ProtectedRoute>} />

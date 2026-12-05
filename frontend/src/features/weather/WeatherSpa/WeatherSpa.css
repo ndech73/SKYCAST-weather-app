@@ -758,6 +758,62 @@
   line-height: 1.5;
 }
 
+.weather-developer-footer {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 18px;
+}
+
+.weather-developer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.weather-developer-badge:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.weather-developer-initials {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.weather-developer-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.weather-developer-copy strong {
+  font-size: 0.73rem;
+  font-weight: 650;
+}
+
+.weather-developer-copy small {
+  color: var(--weather-muted);
+  font-size: 0.66rem;
+  overflow-wrap: anywhere;
+}
+
 .weather-loading,
 .weather-error {
   display: flex;

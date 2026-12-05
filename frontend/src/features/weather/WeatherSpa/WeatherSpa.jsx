@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   LuArrowDown,
   LuArrowUp,
@@ -11,6 +12,7 @@ import {
   LuSun,
   LuWind
 } from 'react-icons/lu';
+import { IoSettingsOutline } from 'react-icons/io5';
 import DynamicBackground from './components/DynamicBackground/DynamicBackground.jsx';
 import WhatToWearCard from './components/LifestyleCards/WhatToWearCard.jsx';
 import NotificationBell from '../../../components/common/NotificationBell/NotificationBell.jsx';
@@ -598,6 +600,14 @@ const WeatherSpa = () => {
             >
               <LuSearch size={18} />
             </button>
+            <Link
+              to="/settings"
+              className="weather-icon-button"
+              aria-label="Settings"
+              title="Settings"
+            >
+              <IoSettingsOutline size={18} />
+            </Link>
             <NotificationBell city={weather?.location?.name || activeCity || ''} />
           </div>
           {searchOpen && (
@@ -705,6 +715,15 @@ const WeatherSpa = () => {
             </>
           )}
         </main>
+        <footer className="weather-developer-footer">
+          <a className="weather-developer-badge" href="mailto:danielkamau.dev@gmail.com">
+            <span className="weather-developer-initials" aria-hidden="true">DK</span>
+            <span className="weather-developer-copy">
+              <strong>Developed by Daniel Kamau</strong>
+              <small>danielkamau.dev@gmail.com</small>
+            </span>
+          </a>
+        </footer>
       </div>
     </div>
   );

@@ -1,170 +1,88 @@
-# 🌤️ SkyCast Weather App
+# SkyCast Weather App
 
-A modern, full-stack weather application with augmented reality features, intelligent outfit recommendations, and secure user authentication.
+SkyCast is a full-stack weather application for checking current conditions, forecasts, and weather-based outfit recommendations. It also includes account management, an app information page, notifications, and an interactive Earth view.
 
-![SkyCast Logo](/frontend/public/Copilot_20251115_114124.png)
+## Features
 
-## 🚀 Features
+- Current weather and location search
+- Live conditions refresh every 15 minutes while the weather page is open
+- Horizontally scrollable forecast samples and a summarized five-day outlook
+- Animated weather scenes that respond to current conditions and local day/night
+- Weather details, including feels-like temperature, humidity, wind, pressure, and visibility when available
+- Outfit recommendations based on available weather data
+- User registration, sign-in, password reset, and session management
+- App information page with the weather provider and developer contact
+- Interactive Earth/globe view
+- Responsive React interface for desktop and mobile
 
-### 🌦️ Weather Intelligence
-- **Real-time Weather Data**: Accurate current conditions and forecasts
-- **Location-based Forecasts**: Automatic location detection or manual city search
-- **Weather History**: Track past weather patterns and preferences
-- **Radar Integration**: Visual weather radar maps
+Weather and forecast information is provided by the configured weather API and may be delayed or inaccurate. Do not rely on SkyCast for emergency or safety-critical decisions.
 
-### 🎯 Augmented Reality
-- **AR Weather Visualization**: Experience weather conditions in augmented reality
-- **Interactive 3D Elements**: Visualize temperature, precipitation, and wind patterns
+## Tech Stack
 
-### 👗 Smart Outfit Recommendations
-- **AI-Powered Suggestions**: Get outfit recommendations based on weather conditions
-- **Seasonal Advice**: Appropriate clothing suggestions for different weather scenarios
-- **Personalized Preferences**: Learn from your style choices over time
+- **Frontend:** React 18, React Router, Vite, CSS
+- **Backend:** Node.js, Express
+- **Database:** PostgreSQL with Prisma ORM
+- **Weather provider:** OpenWeatherMap (configured with `WEATHER_API_KEY`)
 
-### 🔐 Secure Authentication
-- **User Registration & Login**: Secure account creation and management
-- **Password Security**: Strong password requirements with visibility toggle
-- **Session Management**: Persistent login with token-based authentication
-- **Input Sanitization**: Protection against SQL injection and XSS attacks
+## Local Development
 
-### 📱 User Experience
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile
-- **Beautiful Animations**: Smooth cloud animations and transitions
-- **Intuitive Interface**: Clean, modern design with easy navigation
-- **Loading States**: Elegant loading animations and user feedback
+### Requirements
 
-## 🛠️ Tech Stack
+- Node.js and npm
+- PostgreSQL
+- An OpenWeatherMap API key
 
-### Frontend
-- **React 18** - Modern UI library
-- **React Router** - Client-side routing
-- **CSS3** - Custom animations and responsive design
-- **Vite** - Fast build tool and development server
+### Configure the backend
 
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web application framework
-- **Prisma ORM** - Database toolkit
-- **PostgreSQL** - Relational database
-- **bcryptjs** - Password hashing
-- **UUID** - Unique identifier generation
-
-### Security
-- **Input Validation** - Comprehensive client and server-side validation
-- **SQL Injection Protection** - Parameterized queries and input sanitization
-- **XSS Prevention** - Content security measures
-- **Rate Limiting** - Protection against brute force attacks
-
-## 📁 Project Structure
-
-
-
-
-
-## 🚀 Installation & Setup
-
-### Prerequisites
-- Node.js (v16 or higher)
-- PostgreSQL database
-- npm or yarn
-
-### 1. Clone the Repository
 ```bash
-
-
 cd backend
-
-# Install dependencies
 npm install
-
-# Set up environment variables
 cp .env.example .env
-# Edit .env with your database credentials
+```
 
-# Set up database
+Edit `backend/.env` and set `DATABASE_URL`, a secure `JWT_SECRET`, and `WEATHER_API_KEY`. Configure SMTP values if password-reset email delivery is needed.
+
+Apply the database migrations and start the API:
+
+```bash
 npx prisma generate
-npx prisma db push
-
-# Start development server
-npm run dev
-
-
-cd frontend
-
-# Install dependencies
-npm install
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your API URL
-
-# Start development server
+npx prisma migrate deploy
 npm run dev
 ```
 
-### Existing Database Deployments
-Before deploying the authentication updates to an existing database, run
-`npx prisma migrate deploy` from the `backend` directory so the session and
-rate-limit tables are created. Do not use `prisma db push` for production
-deployments.
+The backend uses port `3001` by default.
 
-🎨 Features in Detail
-Authentication Flow
-Intro Screen: Checks authentication status and routes accordingly
+### Configure the frontend
 
-New Users: Directed to registration
+In another terminal:
 
-Returning Users: Directed to login
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-Authenticated Users: Directed to home dashboard
+The frontend uses Vite's default development URL, `http://localhost:5173`. Check `frontend/.env` if your backend runs at a different URL. Never commit `.env` files or real credentials.
 
-Token Management: Automatic token validation and expiration handling
+## Checks
 
-Password Security
-Minimum 8 characters with maximum 100 characters
+Run the backend tests:
 
-Requires uppercase, lowercase, numbers, and special characters
+```bash
+cd backend
+npm test
+```
 
-No spaces allowed
+Build the frontend:
 
-Real-time strength indicator
+```bash
+cd frontend
+npm run build
+```
 
-Visibility toggle for better user experience
+## Developer
 
-Responsive Design
-Mobile-first approach
+**Daniel Kamau**
 
-Adaptive layouts for all screen sizes
-
-Touch-friendly interface elements
-
-Optimized loading performance
-
-🤝 Contributing
-We welcome contributions! Please follow these steps:
-
-Fork the repository
-
-Create a feature branch (git checkout -b feature/amazing-feature)
-
-Commit your changes (git commit -m 'Add some amazing feature')
-
-Push to the branch (git push origin feature/amazing-feature)
-
-Open a Pull Request
-
-📝 License
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-👥 Authors
-Daniel Kamau - ndech73
-
-🙏 Acknowledgments
-Weather data providers
-
-Open-source libraries and tools
-
-Contributors and testers
-
-
-
+[danielkamau.dev@gmail.com](mailto:danielkamau.dev@gmail.com)

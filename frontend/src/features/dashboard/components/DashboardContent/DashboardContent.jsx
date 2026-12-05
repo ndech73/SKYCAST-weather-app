@@ -5,7 +5,7 @@ import { RadarPage } from '../../../radar/index.js';
 import { HistoryPage } from '../History/index.js';
 import { OutfitsPage } from '../Outfits/index.js';
 import { FavoritesPage } from '../../../favorites/index.js';
-import { SettingsPage } from '../../../settings/index.js';
+import { AppInfoPage } from '../../../settings/index.js';
 import { UserProfileIcon } from '../../../../components/common/UserProfileIcon/index.js';
 import './DashboardContent.css';
 
@@ -17,7 +17,7 @@ const DashboardContent = ({ currentPage, sidebarCollapsed }) => {
       case 'history': return <HistoryPage />;
       case 'outfits': return <OutfitsPage />;
       case 'favorites': return <FavoritesPage />;
-      case 'settings': return <SettingsPage />;
+      case 'settings': return <AppInfoPage />;
       default: return <OverviewPage />;
     }
   };
