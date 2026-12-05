@@ -301,6 +301,11 @@ export const forgotPassword = async (req, res) => {
       await sendPasswordResetEmail(sanitizedEmail, resetToken);
     } catch (error) {
       console.error('Password reset email delivery failed:', error.message);
+      await prisma.resetToken.deleteMany({ where: { tokenHash } });
+      return res.status(503).json({
+        success: false,
+        message: 'We could not deliver the reset email. Please verify the email service settings and try again.'
+      });
     }
 
     return res.status(202).json({
