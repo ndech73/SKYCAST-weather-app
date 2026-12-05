@@ -64,6 +64,20 @@ const localTime = (offset, now) =>
     minute: '2-digit'
   });
 
+// true if the sun is above the horizon at this place (close estimate)
+const isDaytime = (lat, lon, now) => {
+  const date = new Date(now);
+  const rad = Math.PI / 180;
+  const dayOfYear = (now - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86400000;
+  const tilt = -23.44 * Math.cos((2 * Math.PI * (dayOfYear + 10)) / 365) * rad;
+  const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60;
+  const hourAngle = (utcHours + lon / 15 - 12) * 15 * rad;
+  const sunHeight =
+    Math.sin(lat * rad) * Math.sin(tilt) +
+    Math.cos(lat * rad) * Math.cos(tilt) * Math.cos(hourAngle);
+  return sunHeight > 0;
+};
+
 const GlobePage = () => {
   const navigate = useNavigate();
   const boxRef = useRef(null);
@@ -76,6 +90,7 @@ const GlobePage = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(Date.now());
+  const [spot, setSpot] = useState({ lat: -1.29, lon: 36.82 }); // Nairobi
 
   const showPlace = useCallback(async (lat, lon, label) => {
     const map = mapRef.current;
@@ -86,6 +101,8 @@ const GlobePage = () => {
     markerRef.current = new maplibregl.Marker({ color: '#8b8cf8', scale: 0.6 })
       .setLngLat([lon, lat])
       .addTo(map);
+    setSpot({ lat, lon });
+    setNow(Date.now());
     setPlace(null);
     setMessage('Loading...');
 
@@ -171,8 +188,10 @@ const GlobePage = () => {
     );
   };
 
+  const theme = isDaytime(spot.lat, spot.lon, now) ? 'day' : 'night';
+
   return (
-    <div className="globe-page">
+    <div className={`globe-page ${theme}`}>
       <div ref={boxRef} style={{ width: '100%', height: '100%' }} />
 
       <button className="globe-btn globe-back" onClick={() => navigate('/home')} aria-label="Back">

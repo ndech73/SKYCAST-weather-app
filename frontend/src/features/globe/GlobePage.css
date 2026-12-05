@@ -2,9 +2,12 @@
   position: fixed;
   inset: 0;
   height: 100dvh;
-  background: #274a82;
   color: #fff;
+  transition: background-color 1s;
 }
+
+.globe-page.day { background-color: #7cc4f5; }
+.globe-page.night { background-color: #0b1026; }
 
 .globe-btn {
   display: flex;
