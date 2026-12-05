@@ -25,6 +25,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL || '')
   .replace(/\/+$/, '')
   .replace(/\/api$/, '');
 const WEATHER_API_URL = `${API_BASE_URL}/api/weather`;
+const WEATHER_REFRESH_INTERVAL = 15 * 60 * 1000;
 
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const firstNumber = (...values) => values.find(isNumber) ?? null;
@@ -416,6 +417,7 @@ const WeatherSpa = () => {
   const [forecastRows, setForecastRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [refreshError, setRefreshError] = useState('');
   const [forecastError, setForecastError] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -423,17 +425,22 @@ const WeatherSpa = () => {
   const [now, setNow] = useState(Date.now());
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const loadWeather = useCallback(async (cityName) => {
+  const loadWeather = useCallback(async (cityName, { backgroundRefresh = false } = {}) => {
     const city = cityName.trim();
     if (!city) return;
 
     lastCityRef.current = city;
     const requestId = ++requestIdRef.current;
-    setLoading(true);
-    setWeather(null);
-    setForecastRows([]);
-    setError('');
-    setForecastError('');
+    if (backgroundRefresh) {
+      setRefreshError('');
+    } else {
+      setLoading(true);
+      setWeather(null);
+      setForecastRows([]);
+      setError('');
+      setRefreshError('');
+      setForecastError('');
+    }
 
     try {
       const cityResponse = await requestWeather(`/current/${encodeURIComponent(city)}`);
@@ -470,11 +477,18 @@ const WeatherSpa = () => {
       setWeather(currentResponse);
       setForecastRows(rows);
       setForecastError(forecastIssue);
-      setQuery(currentResponse.location.name);
-      setSearchOpen(false);
+      setRefreshError('');
+      if (!backgroundRefresh) {
+        setQuery(currentResponse.location.name);
+        setSearchOpen(false);
+      }
     } catch (requestError) {
       if (requestId === requestIdRef.current) {
-        setError(requestError.message || 'Could not load live weather data.');
+        if (backgroundRefresh) {
+          setRefreshError('Weather could not be refreshed; showing the last available conditions.');
+        } else {
+          setError(requestError.message || 'Could not load live weather data.');
+        }
       }
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
@@ -489,6 +503,15 @@ const WeatherSpa = () => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadWeather(lastCityRef.current, { backgroundRefresh: true });
+      }
+    }, WEATHER_REFRESH_INTERVAL);
+    return () => clearInterval(timer);
+  }, [loadWeather]);
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 150);
@@ -650,6 +673,10 @@ const WeatherSpa = () => {
               </section>
 
               <div className="weather-information-stack">
+                {refreshError && (
+                  <p className="weather-update-notice" role="status">{refreshError}</p>
+                )}
+
                 {forecastError && (
                   <p className="forecast-unavailable" role="status">
                     Forecast unavailable: {forecastError}

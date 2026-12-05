@@ -750,6 +750,14 @@
   line-height: 1.5;
 }
 
+.weather-update-notice {
+  margin: 0;
+  padding: 0 3px;
+  color: var(--weather-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
 .weather-loading,
 .weather-error {
   display: flex;
