@@ -1,10 +1,63 @@
 import React, { useEffect, useState } from 'react';
 import { LuBell, LuBellOff } from 'react-icons/lu';
-import { weatherAPI } from '../../../services/api/weatherApi.js';
 import { notificationManager } from '../../../services/notifications/notificationManager.js';
 
 const KEY = 'skycast_alerts';
 const lastSeen = {}; // last weather per city
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '')
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
+
+const requestLiveWeather = async (url) => {
+  const response = await fetch(url, { credentials: 'include' });
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok || body?.success === false) {
+    const details = body?.details;
+    const message = typeof details === 'string'
+      ? details
+      : details?.message || body?.message || body?.error;
+    throw new Error(message || `Weather request failed (${response.status})`);
+  }
+
+  return body;
+};
+
+const getLiveWeather = async (city) => {
+  const cityData = await requestLiveWeather(
+    `${API_BASE_URL}/api/weather/current/${encodeURIComponent(city)}`
+  );
+  const coordinates = cityData?.data?.location?.coordinates;
+  if (
+    typeof coordinates?.lat !== 'number' ||
+    !Number.isFinite(coordinates.lat) ||
+    typeof coordinates?.lon !== 'number' ||
+    !Number.isFinite(coordinates.lon)
+  ) {
+    throw new Error('The weather service did not return coordinates for this place.');
+  }
+
+  const params = new URLSearchParams({
+    lat: String(coordinates.lat),
+    lon: String(coordinates.lon)
+  });
+  const current = await requestLiveWeather(`${API_BASE_URL}/api/weather?${params}`);
+
+  if (!current.location?.name || typeof current.temp !== 'number' || !Number.isFinite(current.temp)) {
+    throw new Error('The weather service returned incomplete current conditions.');
+  }
+
+  return {
+    city: current.location.name,
+    country: current.location.country,
+    temp: current.temp,
+    feels_like: current.feels_like,
+    humidity: current.humidity,
+    pressure: current.pressure,
+    wind: current.wind,
+    condition: current.weather?.description || current.weather?.main
+  };
+};
 
 // Works on Android too, because it goes through the service worker
 const show = async (title, body) => {
@@ -23,7 +76,7 @@ const NotificationBell = ({ city }) => {
 
     const check = async () => {
       try {
-        const raw = await weatherAPI.getCurrentWeather(city);
+        const raw = await getLiveWeather(city);
         const next = notificationManager.normalizeWeatherData(raw);
         if (!next) return;
         const before = lastSeen[city];

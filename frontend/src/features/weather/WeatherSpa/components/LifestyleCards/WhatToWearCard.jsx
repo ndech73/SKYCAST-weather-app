@@ -33,6 +33,11 @@ const renderClothingIcon = (iconName) => {
  */
 const WhatToWearCard = ({ weather, tempUnit = '°C' }) => {
   const outfit = getOutfitRecommendations(weather, tempUnit);
+  const temperature = typeof weather.temperature === 'number' && Number.isFinite(weather.temperature)
+    ? tempUnit === '°F'
+      ? Math.round((weather.temperature * 9) / 5 + 32)
+      : Math.round(weather.temperature)
+    : null;
 
   return (
     <article className="glass-card what-to-wear-card" aria-label="What to Wear Recommendations">
@@ -55,15 +60,13 @@ const WhatToWearCard = ({ weather, tempUnit = '°C' }) => {
 
       {/* Contextual Weather Tags */}
       <div className="outfit-tags-row">
-        <span className="outfit-tag">
-          🌡️ {weather.temperature}°C Temp
-        </span>
-        <span className="outfit-tag">
-          🌧️ {weather.pop || 0}% Rain Risk
-        </span>
-        <span className="outfit-tag">
-          💨 {weather.windSpeed || 12} km/h Wind
-        </span>
+        {temperature !== null && <span className="outfit-tag">🌡️ {temperature}{tempUnit} Temp</span>}
+        {typeof weather.pop === 'number' && Number.isFinite(weather.pop) && (
+          <span className="outfit-tag">🌧️ {Math.round(weather.pop)}% Next rain chance</span>
+        )}
+        {typeof weather.windSpeed === 'number' && Number.isFinite(weather.windSpeed) && (
+          <span className="outfit-tag">💨 {Math.round(weather.windSpeed)} km/h Wind</span>
+        )}
       </div>
 
       {/* Recommended Clothing Items Grid */}

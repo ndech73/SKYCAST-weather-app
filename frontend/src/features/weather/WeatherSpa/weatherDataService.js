@@ -283,13 +283,21 @@ export const MOCK_SOLAR_WEATHER = {
  */
 export const getOutfitRecommendations = (weather, tempUnit = '°C') => {
   const tempC = weather.temperature;
-  const isRainy = weather.conditionGroup === 'rain' || weather.conditionGroup === 'storm' || (weather.pop && weather.pop >= 40);
+  const temperature = tempUnit === '°F' ? Math.round((tempC * 9) / 5 + 32) : Math.round(tempC);
+  const unitLabel = tempUnit === '°F' ? '°F' : '°C';
+  const hasRainChance = Number.isFinite(weather.pop);
+  const rainContext = hasRainChance
+    ? `Rain chance is ${Math.round(weather.pop)}%.`
+    : 'Rain is present in the current conditions.';
+  const isRainy = weather.conditionGroup === 'rain'
+    || weather.conditionGroup === 'storm'
+    || (hasRainChance && weather.pop >= 40);
   const isCold = tempC < 13;
   const isChilly = tempC >= 13 && tempC < 19;
   const isWarm = tempC >= 19 && tempC < 26;
   const isHot = tempC >= 26;
-  const isWindy = weather.windSpeed >= 25;
-  const highUv = weather.uvIndex >= 6 && !weather.isNight;
+  const isWindy = Number.isFinite(weather.windSpeed) && weather.windSpeed >= 25;
+  const highUv = Number.isFinite(weather.uvIndex) && weather.uvIndex >= 6 && !weather.isNight;
 
   let headline = '';
   let rationale = '';
@@ -369,7 +377,7 @@ export const getOutfitRecommendations = (weather, tempUnit = '°C') => {
     items.push({
       category: 'Weather Gear',
       label: 'Compact Storm Umbrella',
-      detail: `${weather.pop}% precipitation risk`,
+      detail: hasRainChance ? `${Math.round(weather.pop)}% precipitation chance` : 'Rain in current conditions',
       icon: 'LuUmbrella'
     });
   } else if (highUv) {
@@ -384,6 +392,13 @@ export const getOutfitRecommendations = (weather, tempUnit = '°C') => {
       category: 'Warmth',
       label: 'Ribbed Scarf & Beanie',
       detail: 'Ear and neck protection',
+      icon: 'LuShirt'
+    });
+  } else if (weather.isNight) {
+    items.push({
+      category: 'Layer',
+      label: 'Light evening layer',
+      detail: 'Adjust for outdoor comfort',
       icon: 'LuShirt'
     });
   } else {
@@ -422,19 +437,25 @@ export const getOutfitRecommendations = (weather, tempUnit = '°C') => {
   // Generate headline & rationale
   if (isRainy && isWindy) {
     headline = 'Heavy windbreaker, rain boots & storm umbrella essential';
-    rationale = `High rain probability (${weather.pop}%) combined with gusty ${weather.windSpeed} km/h winds requires waterproof protection.`;
+    rationale = `${rainContext} Winds near ${Math.round(weather.windSpeed)} km/h call for waterproof protection.`;
   } else if (isRainy) {
     headline = 'Light trench coat, umbrella & water-resistant footwear';
-    rationale = `Showers expected with high ambient humidity (${weather.humidity}%). Keep dry layers handy.`;
+    const humidityContext = Number.isFinite(weather.humidity)
+      ? ` Relative humidity is ${Math.round(weather.humidity)}%.`
+      : '';
+    rationale = `${rainContext}${humidityContext} Keep dry layers handy.`;
   } else if (isCold) {
     headline = 'Warm insulated layers, scarf & wind-blocking outerwear';
-    rationale = `Crisp ${tempC}°C temperature with wind chill. Layering retains body heat efficiently.`;
+    rationale = `Cool ${temperature}${unitLabel} conditions call for layered clothing.`;
   } else if (isHot && highUv) {
     headline = 'Light airy cotton, sunglasses & sun protection recommended';
-    rationale = `Warm sunshine at ${tempC}°C and high UV index of ${weather.uvIndex}. Stay hydrated and cool.`;
+    rationale = `Warm conditions at ${temperature}${unitLabel} with a UV index of ${weather.uvIndex}.`;
   } else {
-    headline = 'Breathable daytime cotton & comfortable casual sneakers';
-    rationale = `Balmy ${tempC}°C with gentle ${weather.windSpeed} km/h breeze and optimal comfort.`;
+    headline = 'Breathable layers & comfortable casual sneakers';
+    const windContext = Number.isFinite(weather.windSpeed)
+      ? ` Winds are near ${Math.round(weather.windSpeed)} km/h.`
+      : '';
+    rationale = `${temperature}${unitLabel} conditions.${windContext} Choose breathable layers.`;
   }
 
   return {
