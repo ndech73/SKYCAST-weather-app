@@ -9,10 +9,16 @@ import { fileURLToPath } from 'url';
 import authRoutes from './routes/authRoutes.js';
 import weatherRoutes from './routes/weatherRoutes.js';
 import pushRoutes from './routes/pushRoutes.js';  // ← ADD THIS LINE
-import { connectDB } from './config/db.js';
+import { connectDB, prisma } from './config/db.js';
+import {
+  getAllowedOrigins,
+  getAuthCookieOptions,
+  getJwtSecret
+} from './utils/authSession.js';
 
 import logger from './utils/logger.js';
 import errorHandler from './middleware/errorHandler.js';
+import { getSafeRequestPath } from './utils/requestLog.js';
 
 // Load environment variables
 dotenv.config();
@@ -28,23 +34,30 @@ if (missingEnvVars.length > 0) {
   console.error(`❌ Missing required environment variables: ${missingEnvVars.join(', ')}`);
   process.exit(1);
 }
+getJwtSecret();
+getAuthCookieOptions();
+const allowedOrigins = getAllowedOrigins();
+if (
+  process.env.FRONTEND_URL &&
+  !allowedOrigins.includes(new URL(process.env.FRONTEND_URL).origin)
+) {
+  throw new Error('FRONTEND_URL origin must be included in CORS_ORIGINS');
+}
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
+  throw new Error('TRUST_PROXY_HOPS must be a non-negative integer');
+}
 
 // Initialize Express app FIRST
 const app = express();
-app.set('trust proxy', 1);
+app.set('trust proxy', trustProxyHops);
 
 // CORS setup (before Helmet)
 const corsOptions = {
   origin(origin, callback) {
-    const allowedOrigins = [
-      'http://localhost:5173',
-      'http://localhost:3000',
-      'http://127.0.0.1:5173',
-      'http://192.168.0.102:5173'  // ← ADD YOUR LOCAL IP FOR MOBILE TESTING
-    ];
     if (!origin) return callback(null, true);
     if (allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(null, true); // In dev, allow all; restrict this in prod! 
+    return callback(new Error('Origin is not allowed'));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
@@ -53,6 +66,13 @@ const corsOptions = {
   maxAge: 86400,
   optionsSuccessStatus: 204
 };
+app.use((req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ success: false, message: 'Origin is not allowed' });
+  }
+  next();
+});
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 
@@ -92,7 +112,7 @@ app.use(compression());
 
 // Request logging
 app.use((req, res, next) => {
-  console.log(`📥 ${req.method} ${req.path} | Origin: ${req.headers.origin || 'none'}`);
+  console.log(`📥 ${req.method} ${getSafeRequestPath(req)} | Origin: ${req.headers.origin || 'none'}`);
   next();
 });
 
@@ -101,7 +121,7 @@ app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
     const emoji = res.statusCode < 400 ? '✅' : '❌';
-    console.log(`${emoji} ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
+    console.log(`${emoji} ${req.method} ${getSafeRequestPath(req)} ${res.statusCode} ${Date.now() - start}ms`);
   });
   next();
 });
@@ -109,14 +129,6 @@ app.use((req, res, next) => {
 // Static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/public', express.static(path.join(__dirname, 'public')));
-
-// Database connection
-connectDB()
-  .then(() => logger.info('Database connected successfully'))
-  .catch(err => {
-    logger.error('Database connection failed', { error: err.message });
-    if (process.env.NODE_ENV === 'production') process.exit(1);
-  });
 
 // Test endpoints
 app.get('/api/cors-test', (req, res) => {
@@ -171,6 +183,11 @@ app.get('/api/docs', (req, res) => {
       'POST /api/test-login': 'Test login endpoint',
       'POST /api/auth/login': 'User login',
       'POST /api/auth/register': 'User registration',
+      'GET /api/auth/me': 'Verify the current cookie-backed session',
+      'POST /api/auth/logout': 'Revoke the current session',
+      'POST /api/auth/forgot-password': 'Request a password reset email',
+      'POST /api/auth/reset-password': 'Set a new password with a reset token',
+      'POST /api/auth/verify-reset-token': 'Verify a password reset token',
       'GET /api/weather?lat=...&lon=...': 'Weather and air quality by coordinates',
       'GET /api/weather/current/:city': 'Current weather by city',
       'GET /api/weather/forecast/:city': 'Weather forecast',
@@ -194,7 +211,7 @@ app.use((req, res, next) => {
   res.status(404).json({
     success: false,
     error: 'Route not found',
-    path: req.originalUrl,
+    path: getSafeRequestPath(req),
     method: req.method,
     timestamp: new Date().toISOString(),
   });
@@ -203,25 +220,44 @@ app.use((req, res, next) => {
 // Global error handler - MUST be LAST
 app.use(errorHandler);
 
-// Start server
 const PORT = process.env.PORT || 3001;
 
-const server = app.listen(PORT, "0.0.0.0", () => {
-  console.log('========================================');
-  console.log('🚀 SkyCast Backend Server');
-  console.log(`📡 Port: ${PORT}`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🎯 Frontend: http://localhost:5173`);
-  console.log(`📚 API Docs: http://localhost:${PORT}/api/docs`);
-  console.log(`🌐 Listening on: 0.0.0.0:${PORT}`);
-  console.log(`🔔 Push notifications: ${process.env.VAPID_PUBLIC ? 'Enabled' : 'Disabled'}`);
-  console.log('========================================');
-});
+let server;
+
+const startServer = async () => {
+  await connectDB();
+  logger.info('Database connected successfully');
+  server = app.listen(PORT, "0.0.0.0", () => {
+    console.log('========================================');
+    console.log('🚀 SkyCast Backend Server');
+    console.log(`📡 Port: ${PORT}`);
+    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🎯 Frontend: ${process.env.CLIENT_URL || 'http://localhost:5173'}`);
+    console.log(`📚 API Docs: http://localhost:${PORT}/api/docs`);
+    console.log(`🌐 Listening on: 0.0.0.0:${PORT}`);
+    console.log(`🔔 Push notifications: ${process.env.VAPID_PUBLIC ? 'Enabled' : 'Disabled'}`);
+    console.log('========================================');
+  });
+  return server;
+};
+
+if (process.env.NODE_ENV !== 'test') {
+  startServer().catch(async (error) => {
+    logger.error('Server startup failed', { error: error.message });
+    await prisma.$disconnect();
+    process.exitCode = 1;
+  });
+}
 
 // Graceful shutdown
 const gracefulShutdown = (signal) => {
   logger.info(`${signal} received. Shutting down gracefully...`);
-  server.close(() => {
+  if (!server) {
+    prisma.$disconnect().finally(() => process.exit(0));
+    return;
+  }
+  server.close(async () => {
+    await prisma.$disconnect();
     logger.info('Server closed');
     process.exit(0);
   });

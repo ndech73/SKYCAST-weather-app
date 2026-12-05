@@ -4,6 +4,7 @@ import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { LuMapPin } from "react-icons/lu";
 import DynamicBackground from "../../../components/common/DynamicBackground/index.js";
 import { useWeather } from "../../../context/weatherContext.jsx";
+import { authApi } from "../../../services/api/authApi.js";
 import "./Register.css";
 
 export default function Register() {
@@ -97,49 +98,19 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || '';
-      const response = await fetch(`${apiUrl}/api/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: formData.username,
-          email: formData.email,
-          password: formData.password
-        })
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        setMessage(data.message || `Registration failed (Error ${response.status})`);
-        return;
-      }
-
-      if (data.success) {
-        setMessage("Registration successful! Redirecting to login...");
-        setTimeout(() => navigate("/login"), 2000);
-      } else {
-        setMessage(data.message || "Registration failed");
-      }
+      await authApi.register(
+        formData.username,
+        formData.email.trim().toLowerCase(),
+        formData.password
+      );
+      setMessage("Registration successful! Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1500);
     } catch (error) {
       console.error("Registration error:", error);
-      if (error.name === 'TypeError' && error.message.includes('fetch')) {
-        setMessage("Connection error. Please check if backend is running.");
-      } else {
-        setMessage("An unexpected error occurred. Please try again.");
-      }
+      setMessage(error.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleGuestAccess = () => {
-    localStorage.setItem("isAuthenticated", "true");
-    localStorage.setItem("userEmail", "guest@skycast.app");
-    localStorage.setItem("userName", "Guest User");
-    localStorage.setItem("userId", "guest-demo-user");
-    localStorage.setItem("loginTime", new Date().toISOString());
-    navigate("/home", { replace: true });
   };
 
   const getPasswordStrength = (password) => {
@@ -200,13 +171,6 @@ export default function Register() {
 
           <button type="submit" className="register-btn" disabled={loading}>{loading ? "Creating Account..." : "Create Account"}</button>
           
-          <button
-            type="button"
-            className="guest-access-btn"
-            onClick={handleGuestAccess}
-          >
-            Explore as Guest / Preview App
-          </button>
         </form>
 
         {message && <p className={`register-message ${message.includes('successful') ? 'success-message' : 'error-message'}`}>{message}</p>}

@@ -1,6 +1,18 @@
 import bcrypt from 'bcryptjs';
-import { v4 as uuidv4 } from 'uuid';
+import { createHash, randomBytes } from 'node:crypto';
 import { prisma } from '../config/db.js';
+import {
+  getAuthCookieName,
+  getAuthCookieOptions,
+  getSessionTtlSeconds,
+  getCookieValue,
+  signSessionToken,
+  verifySessionToken
+} from '../utils/authSession.js';
+import {
+  isPasswordResetEmailConfigured,
+  sendPasswordResetEmail
+} from '../services/passwordResetEmail.js';
 
 // Input sanitization function
 const sanitizeInput = (input) => {
@@ -48,25 +60,10 @@ const verifyPassword = async (password, hash) => {
   return await bcrypt.compare(password, hash);
 };
 
-// In-memory store for failed attempts
-const failedAttempts = new Map();
-
-// Clear failed attempts after 15 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, value] of failedAttempts.entries()) {
-    if (now - value.timestamp > 15 * 60 * 1000) {
-      failedAttempts.delete(key);
-    }
-  }
-}, 5 * 60 * 1000); // Check every 5 minutes
-
 // Register controller
 export const register = async (req, res) => {
   try {
     const { username, email, password } = req.body;
-    
-    console.log('📝 Registration attempt:', { username, email: email?.substring(0, 3) + '***' });
     
     // Input validation
     if (!username || !email || !password) {
@@ -143,8 +140,6 @@ export const register = async (req, res) => {
       }
     });
 
-    console.log('✅ User registered successfully:', newUser.username);
-
     res.status(201).json({
       success: true,
       message: 'Registration successful! Please log in.',
@@ -162,81 +157,51 @@ export const register = async (req, res) => {
 // Login controller
 export const login = async (req, res) => {
   try {
-    const clientIP = req.ip || req.connection.remoteAddress;
-    
-    console.log('🔐 Login attempt from:', clientIP);
-    
-    // Check for too many failed attempts
-    const attemptData = failedAttempts.get(clientIP);
-    if (attemptData && attemptData.count >= 5) {
-      const timeSinceFirstAttempt = Date.now() - attemptData.timestamp;
-      if (timeSinceFirstAttempt < 15 * 60 * 1000) { // 15 minutes
-        return res.status(429).json({
-          success: false,
-          message: 'Too many failed attempts. Please try again in 15 minutes.'
-        });
-      } else {
-        // Reset after 15 minutes
-        failedAttempts.delete(clientIP);
-      }
-    }
-
     const { email, password } = req.body;
-    
-    // Input validation
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return res.status(400).json({
         success: false,
         message: 'Email and password are required'
       });
     }
 
-    // Sanitize inputs
     const sanitizedEmail = sanitizeInput(email).toLowerCase();
-
-    // Validate inputs
     if (!validateEmail(sanitizedEmail)) {
-      const attempts = failedAttempts.get(clientIP) || { count: 0, timestamp: Date.now() };
-      failedAttempts.set(clientIP, { count: attempts.count + 1, timestamp: Date.now() });
       return res.status(400).json({
         success: false,
         message: 'Please provide a valid email address'
       });
     }
 
-    // Find user in database
     const user = await prisma.user.findUnique({
       where: { email: sanitizedEmail }
     });
 
     if (!user) {
-      const attempts = failedAttempts.get(clientIP) || { count: 0, timestamp: Date.now() };
-      failedAttempts.set(clientIP, { count: attempts.count + 1, timestamp: Date.now() });
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
       });
     }
 
-    // Verify password
     const isPasswordValid = await verifyPassword(password, user.password);
-    
     if (!isPasswordValid) {
-      const attempts = failedAttempts.get(clientIP) || { count: 0, timestamp: Date.now() };
-      failedAttempts.set(clientIP, { count: attempts.count + 1, timestamp: Date.now() });
-      console.log('❌ Invalid password for:', sanitizedEmail);
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
       });
     }
 
-    // Reset failed attempts on successful login
-    failedAttempts.delete(clientIP);
+    const expiresAt = new Date(Date.now() + getSessionTtlSeconds() * 1000);
+    const session = await prisma.authSession.create({
+      data: { userId: user.id, expiresAt }
+    });
+    const token = signSessionToken({ userId: user.id, sessionId: session.id });
+    res.cookie(getAuthCookieName(), token, {
+      ...getAuthCookieOptions(),
+      maxAge: getSessionTtlSeconds() * 1000
+    });
 
-    console.log('✅ Login successful for:', user.username);
-
-    // SUCCESS RESPONSE
     return res.status(200).json({
       success: true,
       message: 'Login successful',
@@ -248,11 +213,40 @@ export const login = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('❌ Login error:', error);
+    console.error('Login error:', error.message);
     return res.status(500).json({
       success: false,
       message: 'Login failed. Please try again.'
     });
+  }
+};
+
+export const me = (req, res) => res.json({ success: true, user: req.user });
+
+export const logout = async (req, res) => {
+  try {
+    const token = getCookieValue(req.headers.cookie, getAuthCookieName());
+    if (token) {
+      try {
+        const claims = verifySessionToken(token);
+        if (typeof claims.sid === 'string') {
+          await prisma.authSession.updateMany({
+            where: { id: claims.sid, revokedAt: null },
+            data: { revokedAt: new Date() }
+          });
+        }
+      } catch (error) {
+        if (error.name !== 'JsonWebTokenError' && error.name !== 'TokenExpiredError') {
+          throw error;
+        }
+      }
+    }
+
+    res.clearCookie(getAuthCookieName(), getAuthCookieOptions());
+    return res.json({ success: true, message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Logout error:', error.message);
+    return res.status(500).json({ success: false, message: 'Logout failed. Please try again.' });
   }
 };
 
@@ -268,44 +262,53 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    const sanitizedEmail = sanitizeInput(email).toLowerCase();
+    if (!isPasswordResetEmailConfigured()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Password reset is temporarily unavailable. Please try again later.'
+      });
+    }
 
-    // Find user
+    const sanitizedEmail = sanitizeInput(email).toLowerCase();
+    if (!validateEmail(sanitizedEmail)) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid email address' });
+    }
+
     const user = await prisma.user.findUnique({
       where: { email: sanitizedEmail }
     });
 
     if (!user) {
-      // Don't reveal whether email exists for security
-      return res.json({
+      return res.status(202).json({
         success: true,
         message: 'If an account with that email exists, a password reset link has been sent.'
       });
     }
 
-    const resetToken = uuidv4();
-    const expiresAt = new Date(Date.now() + 1 * 60 * 60 * 1000); // 1 hour
-
-    // Store reset token
+    const resetToken = randomBytes(32).toString('base64url');
+    const tokenHash = createHash('sha256').update(resetToken).digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    await prisma.resetToken.deleteMany({ where: { userId: user.id, used: false } });
     await prisma.resetToken.create({
       data: {
-        token: resetToken,
+        tokenHash,
         userId: user.id,
-        expiresAt: expiresAt
+        expiresAt
       }
     });
 
-    // TODO: Send email with reset link
-    console.log(`🔑 Password reset token for ${sanitizedEmail}: ${resetToken}`);
-    
-    res.json({
+    try {
+      await sendPasswordResetEmail(sanitizedEmail, resetToken);
+    } catch (error) {
+      console.error('Password reset email delivery failed:', error.message);
+    }
+
+    return res.status(202).json({
       success: true,
-      message: 'If an account with that email exists, a password reset link has been sent.',
-      // In development, return the token for testing
-      resetToken: process.env.NODE_ENV === 'development' ? resetToken : undefined
+      message: 'If an account with that email exists, a password reset link has been sent.'
     });
   } catch (error) {
-    console.error('❌ Forgot password error:', error);
+    console.error('Forgot password error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Failed to process password reset request'
@@ -318,7 +321,13 @@ export const resetPassword = async (req, res) => {
   try {
     const { token, newPassword } = req.body;
 
-    if (!token || !newPassword) {
+    if (
+      typeof token !== 'string' ||
+      token.length < 20 ||
+      token.length > 200 ||
+      typeof newPassword !== 'string' ||
+      !newPassword
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Token and new password are required'
@@ -332,14 +341,13 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // Find valid reset token
+    const tokenHash = createHash('sha256').update(token).digest('hex');
     const resetToken = await prisma.resetToken.findFirst({
       where: {
-        token: token,
+        tokenHash,
         used: false,
         expiresAt: { gt: new Date() }
-      },
-      include: { user: true }
+      }
     });
 
     if (!resetToken) {
@@ -349,29 +357,42 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // Hash new password
     const newPasswordHash = await hashPassword(newPassword);
 
-    // Update user password and mark token as used in a transaction
-    await prisma.$transaction([
-      prisma.user.update({
+    const resetApplied = await prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.resetToken.updateMany({
+        where: {
+          id: resetToken.id,
+          used: false,
+          expiresAt: { gt: new Date() }
+        },
+        data: { used: true }
+      });
+      if (consumed.count !== 1) return false;
+
+      await transaction.user.update({
         where: { id: resetToken.userId },
         data: { password: newPasswordHash }
-      }),
-      prisma.resetToken.update({
-        where: { id: resetToken.id },
-        data: { used: true }
-      })
-    ]);
-    
-    console.log('✅ Password reset successfully for user:', resetToken.userId);
+      });
+      await transaction.authSession.updateMany({
+        where: { userId: resetToken.userId, revokedAt: null },
+        data: { revokedAt: new Date() }
+      });
+      return true;
+    });
+    if (!resetApplied) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired reset token'
+      });
+    }
     
     res.json({
       success: true,
       message: 'Password reset successfully. You can now log in with your new password.'
     });
   } catch (error) {
-    console.error('❌ Reset password error:', error);
+    console.error('Reset password error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Failed to reset password'
@@ -382,11 +403,18 @@ export const resetPassword = async (req, res) => {
 // Verify reset token controller
 export const verifyResetToken = async (req, res) => {
   try {
-    const { token } = req.params;
+    const token = req.params.token || req.body?.token;
+    if (typeof token !== 'string' || token.length < 20 || token.length > 200) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired reset token'
+      });
+    }
+    const tokenHash = createHash('sha256').update(token).digest('hex');
 
     const resetToken = await prisma.resetToken.findFirst({
       where: {
-        token: token,
+        tokenHash,
         used: false,
         expiresAt: { gt: new Date() }
       }
@@ -404,7 +432,7 @@ export const verifyResetToken = async (req, res) => {
       message: 'Token is valid'
     });
   } catch (error) {
-    console.error('❌ Token verification error:', error);
+    console.error('Token verification error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Failed to verify token'

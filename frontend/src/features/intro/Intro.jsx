@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authUtils } from "../../utils/auth.js";
+import { useAuth } from "../../context/authContext.jsx";
 import DynamicBackground from "../../components/common/DynamicBackground/index.js";
 import { useWeather } from "../../context/weatherContext.jsx";
 import "./Intro.css";
@@ -9,50 +9,16 @@ function Intro() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const { isNight, conditionGroup, weatherCondition } = useWeather();
+  const { user, status } = useAuth();
 
   useEffect(() => {
-    const checkAuthAndRedirect = () => {
-      try {
-        // Check if user is authenticated using the simple utility
-        const isAuth = authUtils.isAuthenticated();
-        const userData = authUtils.getUserData();
-
-        // Debug logging
-        console.log("🔐 Authentication Check:");
-        console.log("  - isAuthenticated:", isAuth);
-        console.log("  - userId:", userData?.id);
-        console.log("  - userEmail:", userData?.email);
-
-        // Redirect into the application after 1.5s
-        const timer = setTimeout(() => {
-          if (!isAuth) {
-            authUtils.setAuthentication({
-              id: 'guest-user',
-              username: 'Guest User',
-              email: 'guest@skycast.app'
-            });
-          }
-          console.log("✅ Navigating to /home");
-          navigate("/home", { replace: true });
-          setLoading(false);
-        }, 1500);
-
-        return () => clearTimeout(timer);
-
-      } catch (error) {
-        console.error("❌ Auth check error:", error);
-        
-        const timer = setTimeout(() => {
-          navigate("/home", { replace: true });
-          setLoading(false);
-        }, 1500);
-
-        return () => clearTimeout(timer);
-      }
-    };
-
-    checkAuthAndRedirect();
-  }, [navigate]);
+    if (status === 'loading') return undefined;
+    const timer = setTimeout(() => {
+      navigate(user ? '/home' : '/login', { replace: true });
+      setLoading(false);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [navigate, status, user]);
 
   return (
     <div className="intro-container">

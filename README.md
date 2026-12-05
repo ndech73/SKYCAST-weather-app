@@ -100,6 +100,13 @@ cp .env.example .env
 
 # Start development server
 npm run dev
+```
+
+### Existing Database Deployments
+Before deploying the authentication updates to an existing database, run
+`npx prisma migrate deploy` from the `backend` directory so the session and
+rate-limit tables are created. Do not use `prisma db push` for production
+deployments.
 
 🎨 Features in Detail
 Authentication Flow

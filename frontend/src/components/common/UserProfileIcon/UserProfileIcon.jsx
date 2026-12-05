@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../context/authContext.jsx';
 import { 
   IoPersonCircleOutline, 
   IoLocationOutline, 
@@ -38,8 +39,10 @@ const UserProfileIcon = () => {
   // Initialize from localStorage ONCE (prevents render loops)
   const [userProfile, setUserProfile] = useState(loadProfileFromStorage);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   // Used to avoid unnecessary state updates (and to remove polling)
   const currentProfileString = useMemo(() => JSON.stringify(userProfile), [userProfile]);
@@ -100,17 +103,19 @@ const UserProfileIcon = () => {
     navigate('/dashboard?page=settings');
   };
 
-  const handleLogout = () => {
-    // Clear user session
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('userProfile');
-
-    setShowDropdown(false);
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      await logout();
+      localStorage.removeItem('userProfile');
+      setShowDropdown(false);
+      navigate('/login', { replace: true });
+    } catch (error) {
+      console.error('Logout failed:', error);
+      setLogoutError('Unable to log out. Please try again.');
+    }
   };
 
-  const displayName = userProfile.name || userProfile.email || 'User';
+  const displayName = userProfile.name || user?.username || user?.email || 'User';
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
@@ -158,8 +163,8 @@ const UserProfileIcon = () => {
               )}
             </div>
             <div className="dropdown-info">
-              <h4>{userProfile.name || 'Guest User'}</h4>
-              <p>{userProfile.email || 'No email set'}</p>
+              <h4>{userProfile.name || user?.username || 'User'}</h4>
+              <p>{userProfile.email || user?.email || 'No email set'}</p>
               {userProfile.location && (
                 <p className="user-location" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                   <IoLocationOutline /> {userProfile.location}
@@ -205,6 +210,7 @@ const UserProfileIcon = () => {
             <span className="dropdown-icon"><IoLogOutOutline size={18} /></span>
             <span>Logout</span>
           </button>
+          {logoutError && <p role="alert">{logoutError}</p>}
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import { SettingsProvider } from "./context/settingsContext.jsx";
 import { WeatherProvider } from "./context/weatherContext.jsx";
+import { AuthProvider } from "./context/authContext.jsx";
 import "./styles/theme.css";
 import "./styles/mobile.css";
 import "./index.css";
@@ -24,7 +25,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <SettingsProvider>
       <WeatherProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </WeatherProvider>
     </SettingsProvider>
   </React.StrictMode>

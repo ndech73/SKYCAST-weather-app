@@ -11,14 +11,16 @@ import {
   IoMenuOutline,
   IoCloseOutline
 } from 'react-icons/io5';
-import { authUtils } from '../../../../utils/auth.js';
+import { useAuth } from '../../../../context/authContext.jsx';
 import './DashboardSidebar.css';
 
 const DashboardSidebar = ({ currentPage, setCurrentPage, sidebarCollapsed, setSidebarCollapsed }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const menuItems = [
     { id: 'overview', icon: <IoStatsChartOutline size={20} />, label: 'Weather Overview' },
@@ -59,15 +61,15 @@ const DashboardSidebar = ({ currentPage, setCurrentPage, sidebarCollapsed, setSi
     setShowLogoutModal(true);
   };
 
-  const confirmLogout = () => {
-    // Clear user-specific storage
-    authUtils.removeToken();
-    localStorage.removeItem('userProfile');
-    localStorage.removeItem('weatherNotifications');
-    localStorage.removeItem('weatherFavorites');
-    
-    setShowLogoutModal(false);
-    navigate('/login');
+  const confirmLogout = async () => {
+    try {
+      await logout();
+      setShowLogoutModal(false);
+      navigate('/login', { replace: true });
+    } catch (error) {
+      console.error('Logout failed:', error);
+      setLogoutError('Unable to log out. Please try again.');
+    }
   };
 
   const cancelLogout = () => {
@@ -179,6 +181,7 @@ const DashboardSidebar = ({ currentPage, setCurrentPage, sidebarCollapsed, setSi
             <p className="logout-modal-message">
               Are you sure you want to logout? You'll need to sign in again to access your account.
             </p>
+            {logoutError && <p role="alert">{logoutError}</p>}
             <div className="logout-modal-actions">
               <button 
                 className="logout-modal-btn cancel-btn"

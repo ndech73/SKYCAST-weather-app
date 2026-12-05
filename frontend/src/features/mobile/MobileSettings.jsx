@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authUtils } from '../../utils/auth.js';
+import { useAuth } from '../../context/authContext.jsx';
 import { weatherAPI } from '../../services/api/weatherApi.js';
 import { notificationManager } from '../../services/notifications/notificationManager.js';
 import { notify } from '../../services/notifications/notificationEvents.js';
@@ -29,8 +29,9 @@ import {
 
 const MobileSettings = () => {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const fileInputRef = useRef(null);
-  const [userData, setUserData] = useState(null);
+  const userData = user ? { ...user, name: user.username } : null;
   const [profileImage, setProfileImage] = useState(null);
   const [notificationStatus, setNotificationStatus] = useState('');
   
@@ -62,9 +63,6 @@ const MobileSettings = () => {
   );
 
   useEffect(() => {
-    const user = authUtils.getUserData();
-    setUserData(user);
-    
     // Load saved settings from localStorage
     const savedSettings = localStorage.getItem('appSettings');
     if (savedSettings) {
@@ -291,10 +289,16 @@ const MobileSettings = () => {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
-      notificationManager.cleanup();
-      authUtils.logout(navigate);
+      try {
+        await logout();
+        notificationManager.cleanup();
+        navigate('/login', { replace: true });
+      } catch (error) {
+        console.error('Logout failed:', error);
+        showStatus('Unable to log out. Please try again.');
+      }
     }
   };
 
@@ -690,8 +694,8 @@ const MobileSettings = () => {
 
         {/* Account Info */}
         <div className="mobile-account-info">
-          <p>Logged in since: {new Date(userData?.loginTime).toLocaleDateString()}</p>
-          <p>User ID: {userData?.id}</p>
+          <p>Session verified with SkyCast</p>
+          <p>Account ID: {userData?.id}</p>
         </div>
       </div>
     </div>

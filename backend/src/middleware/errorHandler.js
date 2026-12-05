@@ -1,11 +1,12 @@
 // middleware/errorHandler.js
 import logger from '../utils/logger.js';
+import { getSafeRequestPath } from '../utils/requestLog.js';
 
 const errorHandler = (err, req, res, next) => {
   // Log the error with metadata
   logger.error(`Error: ${err.message}`, { 
     stack: err.stack,
-    path: req.path,
+    path: getSafeRequestPath(req),
     method: req.method,
     ip: req.ip
   });

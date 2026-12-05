@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { Intro } from './features/intro/index.js';
 import { Login, Register } from './features/auth/index.js';
+import PasswordReset from './features/auth/PasswordReset/PasswordReset.jsx';
 import { WeatherHome as Home, WeatherSpa } from './features/weather/index.js';
 import { Dashboard } from './features/dashboard/index.js';
 import { ProtectedRoute } from './components/common/ProtectedRoute/index.js';
@@ -55,6 +56,8 @@ function AppRouter() {
         <Route path="/" element={<Intro />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<PasswordReset />} />
+        <Route path="/reset-password" element={<PasswordReset />} />
         
         {/* Protected routes */}
         <Route 

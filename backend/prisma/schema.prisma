@@ -17,11 +17,12 @@ model User {
   isVerified Boolean @default(false)
   
   resetTokens ResetToken[]
+  sessions    AuthSession[]
 }
 
 model ResetToken {
   id        Int      @id @default(autoincrement())
-  token     String   @unique
+  tokenHash String   @unique(map: "password_reset_tokens_token_key") @map("token")
   userId    Int
   expiresAt DateTime
   used      Boolean  @default(false)
@@ -29,6 +30,27 @@ model ResetToken {
   
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   
-  @@index([token])
+  @@index([tokenHash], map: "password_reset_tokens_token_idx")
   @@map("password_reset_tokens")
+}
+
+model AuthSession {
+  id        String    @id @default(uuid())
+  userId    Int
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model AuthRateLimit {
+  key       String   @id
+  hits      Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
 }
